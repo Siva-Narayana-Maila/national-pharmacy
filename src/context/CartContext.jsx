@@ -1,0 +1,52 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+
+const CartContext = createContext(undefined)
+const STORAGE_KEY = 'national-pharmacy-cart'
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      return raw ? JSON.parse(raw) : []
+    } catch { return [] }
+  })
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+  }, [items])
+
+  function addItem(medicine, qty = 1) {
+    setItems((prev) => {
+      const existing = prev.find((i) => i.id === medicine.id)
+      if (existing) {
+        return prev.map((i) => (i.id === medicine.id ? { ...i, quantity: i.quantity + qty } : i))
+      }
+      return [...prev, { id: medicine.id, name: medicine.name, image_url: medicine.image_url, quantity: qty }]
+    })
+  }
+
+  function updateQuantity(id, quantity) {
+    if (quantity <= 0) return removeItem(id)
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, quantity } : i)))
+  }
+
+  function removeItem(id) {
+    setItems((prev) => prev.filter((i) => i.id !== id))
+  }
+
+  function clearCart() { setItems([]) }
+
+  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0)
+
+  return (
+    <CartContext.Provider value={{ items, addItem, updateQuantity, removeItem, clearCart, totalItems }}>
+      {children}
+    </CartContext.Provider>
+  )
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext)
+  if (ctx === undefined) throw new Error('useCart must be used within CartProvider')
+  return ctx
+}
