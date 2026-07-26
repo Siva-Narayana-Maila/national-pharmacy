@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Pill, ShieldCheck, Truck, Clock, ShoppingCart, Check } from 'lucide-react'
+import { ShieldCheck, Truck, Clock, ShoppingCart, Check, Pill, Search} from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../context/CartContext'
+import { getCategoryIcon } from '../../lib/categoryIcons'
 
 function MedicineCard({ medicine }) {
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
 
   function handleAddToCart(e) {
-    e.preventDefault() // stop the click from following the card's Link
+    e.preventDefault()
     e.stopPropagation()
     addItem(medicine)
     setAdded(true)
@@ -38,15 +39,7 @@ function MedicineCard({ medicine }) {
             added ? 'bg-brand-50 text-brand-700' : 'bg-brand-500 text-white hover:bg-brand-600'
           }`}
         >
-          {added ? (
-            <>
-              <Check size={16} /> Added
-            </>
-          ) : (
-            <>
-              <ShoppingCart size={16} /> Add to Cart
-            </>
-          )}
+          {added ? (<><Check size={16} /> Added</>) : (<><ShoppingCart size={16} /> Add to Cart</>)}
         </button>
       </div>
     </div>
@@ -78,9 +71,9 @@ export default function Home() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="relative bg-navy-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-16 sm:py-24">
+      <section className="relative bg-gradient-to-br from-navy-900 via-navy-800 to-brand-900 text-white overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.15),transparent_60%)]" />
+        <div className="relative max-w-7xl mx-auto px-4 py-16 sm:py-24">
           <span className="inline-block text-xs font-medium bg-brand-500/20 text-brand-300 px-3 py-1 rounded-full mb-4">
             Licensed &amp; Verified Pharmacy
           </span>
@@ -90,6 +83,16 @@ export default function Home() {
           <p className="text-gray-300 mt-4 max-w-lg">
             Genuine medicines delivered safely to your doorstep — with clinical precision and human care.
           </p>
+          <form onSubmit={(e) => { e.preventDefault(); window.location.href = '/medicines' }} className="flex items-center gap-2 bg-white rounded-full p-1.5 max-w-lg mt-6">
+            <Search size={18} className="text-gray-400 ml-2" />
+            <input
+              placeholder="Search for medicines, health products..."
+              className="flex-1 text-sm text-gray-900 outline-none py-1.5"
+            />
+            <button type="submit" className="bg-brand-500 text-white text-sm font-medium px-5 py-2 rounded-full hover:bg-brand-600">
+              Search
+            </button>
+          </form>
           <div className="flex flex-wrap gap-3 mt-6">
             <Link to="/medicines" className="bg-white text-navy-900 px-5 py-2.5 rounded-full text-sm font-medium">
               Shop Now →
@@ -101,7 +104,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Trust strip */}
       <section className="border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap gap-6 text-sm text-gray-500">
           <span className="flex items-center gap-2"><Truck size={16} /> Free delivery over ₹499</span>
@@ -110,7 +112,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Categories */}
       <section className="max-w-7xl mx-auto px-4 py-14">
         <p className="text-xs font-medium text-brand-600 uppercase tracking-wide text-center">Browse by need</p>
         <h2 className="text-2xl font-semibold text-center mt-1">Medicine Categories</h2>
@@ -124,23 +125,25 @@ export default function Home() {
           <p className="text-center text-gray-400 mt-10">No categories yet — add some from the admin panel.</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-10">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                to={`/medicines?category=${cat.id}`}
-                className="flex flex-col items-center gap-2 border border-gray-100 rounded-xl py-6 hover:border-brand-300 hover:bg-brand-50 transition-colors"
-              >
-                <span className="h-10 w-10 rounded-full bg-brand-50 flex items-center justify-center text-brand-600">
-                  <Pill size={18} />
-                </span>
-                <span className="text-sm text-gray-700">{cat.name}</span>
-              </Link>
-            ))}
+            {categories.map((cat) => {
+              const Icon = getCategoryIcon(cat.name)
+              return (
+                <Link
+                  key={cat.id}
+                  to={`/medicines?category=${cat.id}`}
+                  className="flex flex-col items-center gap-2 border border-gray-100 rounded-xl py-6 hover:border-brand-300 hover:bg-brand-50 transition-colors"
+                >
+                  <span className="h-10 w-10 rounded-full bg-brand-50 flex items-center justify-center text-brand-600">
+                    <Icon size={18} />
+                  </span>
+                  <span className="text-sm text-gray-700">{cat.name}</span>
+                </Link>
+              )
+            })}
           </div>
         )}
       </section>
 
-      {/* Featured medicines */}
       <section className="max-w-7xl mx-auto px-4 py-14 border-t border-gray-100">
         <div className="flex items-center justify-between mb-6">
           <div>

@@ -1,7 +1,204 @@
+import { useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+import { Truck, ShieldCheck } from 'lucide-react'
+import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
+import { supabase } from '../../lib/supabaseClient'
+
+const DELIVERY_FEE = 49
+
 export default function Checkout() {
+  const { items, clearCart } = useCart()
+  const { user, profile } = useAuth()
+  const navigate = useNavigate()
+
+  const [form, setForm] = useState({
+    fullName: profile?.full_name ?? '',
+    phone: profile?.phone ?? '',
+    email: profile?.email ?? user?.email ?? '',
+    pincode: '',
+    address: '',
+    city: '',
+    state: '',
+  })
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  if (items.length === 0) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-20 text-center">
+        <h1 className="text-lg font-semibold text-gray-900">Your cart is empty</h1>
+        <p className="text-sm text-gray-500 mt-1">Add a few medicines before checking out.</p>
+        <Link
+          to="/medicines"
+          className="inline-block mt-6 bg-brand-500 text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-brand-600"
+        >
+          Browse Medicines
+        </Link>
+      </div>
+    )
+  }
+
+  function handleChange(e) {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+  }
+
+  async function handlePlaceOrder(e) {
+    e.preventDefault()
+    setError('')
+
+    if (!form.fullName || !form.phone || !form.address || !form.city || !form.state || !form.pincode) {
+      setError('Please fill in all delivery details.')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      // Look up current prices server-side — never shown to the customer, just used to
+      // build an accurate order record for admin reports/orders.
+      const ids = items.map((i) => i.id)
+      const { data: meds, error: medsError } = await supabase
+        .from('medicines')
+        .select('id, name, price')
+        .in('id', ids)
+
+      if (medsError) throw medsError
+
+      const priceMap = Object.fromEntries(meds.map((m) => [m.id, m.price]))
+      const orderItems = items.map((item) => {
+        const price = priceMap[item.id] ?? 0
+        return {
+          medicine_id: item.id,
+          medicine_name: item.name,
+          quantity: item.quantity,
+          price,
+          subtotal: price * item.quantity,
+        }
+      })
+      const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0)
+      const total = subtotal + DELIVERY_FEE
+
+      const { data: order, error: orderError } = await supabase
+        .from('orders')
+        .insert({
+          customer_id: user?.id ?? null,
+          full_name: form.fullName,
+          phone: form.phone,
+          email: form.email || null,
+          address: form.address,
+          city: form.city,
+          state: form.state,
+          pincode: form.pincode,
+          payment_method: 'cod',
+          subtotal,
+          delivery_fee: DELIVERY_FEE,
+          total,
+          status: 'pending',
+        })
+        .select()
+        .single()
+
+      if (orderError) throw orderError
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItems.map((i) => ({ ...i, order_id: order.id })))
+
+      if (itemsError) throw itemsError
+
+      clearCart()
+      navigate(`/order-confirmation/${order.id}`)
+    } catch (err) {
+      console.error(err)
+      setError('Something went wrong placing your order. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
-      <h1 className="text-xl font-semibold text-gray-400">Checkout — coming soon</h1>
+    <div className="max-w-3xl mx-auto px-4 py-10">
+      <Link to="/cart" className="text-sm text-gray-500 hover:text-gray-700">← Back to cart</Link>
+      <h1 className="text-xl font-semibold text-gray-900 mt-2 mb-6">Checkout</h1>
+
+      <form onSubmit={handlePlaceOrder} className="space-y-6">
+        <div className="border border-gray-100 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Delivery Details</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <input
+              name="fullName" value={form.fullName} onChange={handleChange}
+              placeholder="Full Name"
+              className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brand-400"
+            />
+            <input
+              name="phone" value={form.phone} onChange={handleChange}
+              placeholder="Phone Number"
+              className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brand-400"
+            />
+            <input
+              name="email" value={form.email} onChange={handleChange} type="email"
+              placeholder="Email"
+              className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brand-400"
+            />
+            <input
+              name="pincode" value={form.pincode} onChange={handleChange}
+              placeholder="Pincode"
+              className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brand-400"
+            />
+            <input
+              name="address" value={form.address} onChange={handleChange}
+              placeholder="House no, Street, Area"
+              className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brand-400 sm:col-span-2"
+            />
+            <input
+              name="city" value={form.city} onChange={handleChange}
+              placeholder="City"
+              className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brand-400"
+            />
+            <input
+              name="state" value={form.state} onChange={handleChange}
+              placeholder="State"
+              className="border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-brand-400"
+            />
+          </div>
+        </div>
+
+        <div className="border border-gray-100 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-gray-900 mb-4">Payment Method</h2>
+          <div className="flex items-center gap-3 border border-brand-300 bg-brand-50 rounded-xl px-4 py-3">
+            <Truck size={18} className="text-brand-600" />
+            <div>
+              <p className="text-sm font-medium text-gray-900">Cash on Delivery</p>
+              <p className="text-xs text-gray-500">Pay when your order arrives</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="border border-gray-100 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-gray-900 mb-3">Order Summary</h2>
+          <ul className="space-y-1.5">
+            {items.map((item) => (
+              <li key={item.id} className="flex items-center justify-between text-sm text-gray-600">
+                <span className="truncate pr-2">{item.name}</span>
+                <span className="shrink-0 text-gray-400">Qty {item.quantity}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-gray-400 mt-3 flex items-center gap-1.5">
+            <ShieldCheck size={14} /> Final pricing is confirmed by our pharmacist after order review.
+          </p>
+        </div>
+
+        {error && <p className="text-sm text-red-500">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full bg-brand-500 text-white text-sm font-medium py-3 rounded-full hover:bg-brand-600 disabled:opacity-60"
+        >
+          {submitting ? 'Placing order…' : 'Place Order'}
+        </button>
+      </form>
     </div>
   )
 }

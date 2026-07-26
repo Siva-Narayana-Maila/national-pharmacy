@@ -1,11 +1,19 @@
-import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { Search, Heart, ShoppingCart, User, Menu, Pill } from 'lucide-react'
+import { Search, Heart, ShoppingCart, User, Menu, Pill, CheckCircle2, Moon, Sun } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
+import { useTheme } from '../../context/ThemeContext'
 import WhatsAppButton from '../common/WhatsAppButton'
 
+const navLinks = [
+  { to: '/', label: 'Home' },
+  { to: '/medicines', label: 'Medicines' },
+  { to: '/categories', label: 'Categories' },
+]
+
 export default function UserLayout() {
-  const { totalItems } = useCart()
+  const { totalItems, toast } = useCart()
+  const { isDark, toggleTheme } = useTheme()
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
 
@@ -15,34 +23,70 @@ export default function UserLayout() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <header className="sticky top-0 z-30 bg-white border-b border-gray-100">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-navy-900">
+      {toast && (
+        <div
+          key={toast.id}
+          className="toast-banner fixed top-4 left-1/2 z-50 flex items-center gap-2 bg-navy-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg"
+        >
+          <CheckCircle2 size={16} className="text-brand-400" />
+          {toast.message}
+        </div>
+      )}
+
+      <header className="sticky top-0 z-30 bg-white dark:bg-navy-800 border-b border-gray-100 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2 shrink-0">
             <span className="h-9 w-9 rounded-lg bg-brand-500 flex items-center justify-center text-white">
               <Pill size={18} />
             </span>
             <div className="leading-tight">
-              <p className="font-semibold text-gray-900">National Pharmacy</p>
+              <p className="font-semibold text-gray-900 dark:text-white">National Pharmacy</p>
               <p className="text-[10px] uppercase tracking-wide text-gray-400">Clinical Pharmacy</p>
             </div>
           </Link>
 
-          <form onSubmit={handleSearch} className="flex-1 hidden sm:flex">
-            <div className="w-full flex items-center gap-2 border border-gray-200 rounded-full px-4 py-2">
+          <form onSubmit={handleSearch} className="flex-1 hidden md:flex">
+            <div className="w-full flex items-center gap-2 border border-gray-200 dark:border-white/10 rounded-full px-4 py-2">
               <Search size={16} className="text-gray-400" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search medicines, health products..."
-                className="flex-1 text-sm outline-none"
+                className="flex-1 text-sm outline-none bg-transparent dark:text-white dark:placeholder:text-gray-500"
               />
             </div>
           </form>
 
-          <div className="flex items-center gap-4 ml-auto sm:ml-0">
-            <Link to="/wishlist" className="text-gray-500 hover:text-gray-900"><Heart size={20} /></Link>
-            <Link to="/cart" className="relative text-gray-500 hover:text-gray-900">
+          <nav className="hidden lg:flex items-center gap-6 shrink-0">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className={({ isActive }) =>
+                  `text-sm font-medium transition-colors ${
+                    isActive ? 'text-brand-600' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-4 ml-auto lg:ml-0">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle dark mode"
+              className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+            >
+              {isDark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+            <Link to="/wishlist" className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+              <Heart size={20} />
+            </Link>
+            <Link to="/cart" className="relative text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
               <ShoppingCart size={20} />
               {totalItems > 0 && (
                 <span className="absolute -top-2 -right-2 h-4 w-4 rounded-full bg-brand-500 text-white text-[10px] flex items-center justify-center">
@@ -50,8 +94,12 @@ export default function UserLayout() {
                 </span>
               )}
             </Link>
-            <Link to="/account" className="text-gray-500 hover:text-gray-900"><User size={20} /></Link>
-            <button className="text-gray-500 hover:text-gray-900 sm:hidden"><Menu size={20} /></button>
+            <Link to="/account" className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+              <User size={20} />
+            </Link>
+            <button className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white lg:hidden">
+              <Menu size={20} />
+            </button>
           </div>
         </div>
       </header>

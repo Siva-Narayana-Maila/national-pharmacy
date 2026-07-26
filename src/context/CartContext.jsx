@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState, useRef } from 'react'
 
 const CartContext = createContext(undefined)
 const STORAGE_KEY = 'national-pharmacy-cart'
@@ -10,10 +10,18 @@ export function CartProvider({ children }) {
       return raw ? JSON.parse(raw) : []
     } catch { return [] }
   })
+  const [toast, setToast] = useState(null) // { id, message }
+  const toastTimer = useRef(null)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   }, [items])
+
+  function showToast(message) {
+    if (toastTimer.current) clearTimeout(toastTimer.current)
+    setToast({ id: Date.now(), message })
+    toastTimer.current = setTimeout(() => setToast(null), 2000)
+  }
 
   function addItem(medicine, qty = 1) {
     setItems((prev) => {
@@ -23,6 +31,7 @@ export function CartProvider({ children }) {
       }
       return [...prev, { id: medicine.id, name: medicine.name, image_url: medicine.image_url, quantity: qty }]
     })
+    showToast(`${medicine.name} added to cart`)
   }
 
   function updateQuantity(id, quantity) {
@@ -39,7 +48,7 @@ export function CartProvider({ children }) {
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0)
 
   return (
-    <CartContext.Provider value={{ items, addItem, updateQuantity, removeItem, clearCart, totalItems }}>
+    <CartContext.Provider value={{ items, addItem, updateQuantity, removeItem, clearCart, totalItems, toast }}>
       {children}
     </CartContext.Provider>
   )
