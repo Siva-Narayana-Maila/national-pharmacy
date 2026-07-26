@@ -1,10 +1,20 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, Trash2, Pill, ShoppingBag } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 
 export default function Cart() {
   const { items, updateQuantity, removeItem, clearCart, totalItems } = useCart()
+  const { user } = useAuth()
   const navigate = useNavigate()
+
+  function handleCheckoutClick() {
+    if (!user) {
+      navigate('/login', { state: { from: '/checkout' } })
+      return
+    }
+    navigate('/checkout')
+  }
 
   if (items.length === 0) {
     return (
@@ -91,7 +101,7 @@ export default function Cart() {
           Pricing is confirmed by our pharmacist after order review. You'll pay via Cash on Delivery.
         </p>
         <button
-          onClick={() => navigate('/checkout')}
+          onClick={handleCheckoutClick}
           className="mt-4 w-full bg-brand-500 text-white text-sm font-medium py-3 rounded-full hover:bg-brand-600"
         >
           Proceed to Checkout →

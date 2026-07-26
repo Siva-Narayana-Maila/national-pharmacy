@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Search, Heart, ShoppingCart, User, Menu, Pill, CheckCircle2, Moon, Sun } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { useTheme } from '../../context/ThemeContext'
+import { useAuth } from '../../context/AuthContext'
 import WhatsAppButton from '../common/WhatsAppButton'
 
 const navLinks = [
@@ -14,6 +15,7 @@ const navLinks = [
 export default function UserLayout() {
   const { totalItems, toast } = useCart()
   const { isDark, toggleTheme } = useTheme()
+  const { user } = useAuth()
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
 
@@ -94,7 +96,7 @@ export default function UserLayout() {
                 </span>
               )}
             </Link>
-            <Link to="/account" className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+            <Link to={user ? '/account' : '/login'} className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
               <User size={20} />
             </Link>
             <button className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white lg:hidden">

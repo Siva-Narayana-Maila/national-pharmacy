@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Pill, Mail, Lock } from 'lucide-react'
+import { Pill, User, Lock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
 export default function Login() {
-  const { signIn } = useAuth()
+  const { signInWithIdentifier } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -18,12 +18,12 @@ export default function Login() {
     setError('')
     setSubmitting(true)
 
-    const { error } = await signIn({ email, password })
+    const { error } = await signInWithIdentifier({ identifier, password })
 
     setSubmitting(false)
     if (error) {
       setError(error.message === 'Invalid login credentials'
-        ? 'Incorrect email or password.'
+        ? 'Incorrect email/phone or password.'
         : error.message)
       return
     }
@@ -42,17 +42,22 @@ export default function Login() {
         <p className="text-sm text-gray-500 mt-1">Log in to your National Pharmacy account</p>
       </div>
 
+      {location.state?.from === '/checkout' && (
+        <p className="text-sm bg-brand-50 text-brand-700 rounded-lg px-3 py-2 mb-4 text-center">
+          Please log in to continue to checkout.
+        </p>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="text-sm text-gray-700 font-medium">Email</label>
+          <label className="text-sm text-gray-700 font-medium">Email or Phone Number</label>
           <div className="mt-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2.5">
-            <Mail size={16} className="text-gray-400" />
+            <User size={16} className="text-gray-400" />
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
               required
-              placeholder="you@example.com"
+              placeholder="you@example.com or 9876543210"
               className="flex-1 text-sm outline-none"
             />
           </div>
@@ -86,7 +91,7 @@ export default function Login() {
 
       <p className="text-sm text-gray-500 text-center mt-6">
         Don't have an account?{' '}
-        <Link to="/signup" className="text-brand-600 font-medium">Sign up</Link>
+        <Link to="/signup" state={location.state} className="text-brand-600 font-medium">Sign up</Link>
       </p>
     </div>
   )

@@ -28,20 +28,41 @@ export function AuthProvider({ children }) {
     return () => { mounted = false; listener.subscription.unsubscribe() }
   }, [])
 
-  async function signUp({ email, password, fullName, phone }) {
-    const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { full_name: fullName } },
-    })
-    if (error) return { error }
-    if (phone && data.user) {
-      await supabase.from('profiles').update({ phone }).eq('id', data.user.id)
+  // Login accepts either an email or a phone number as the identifier
+  async function signInWithIdentifier({ identifier, password }) {
+    const isEmail = identifier.includes('@')
+
+    if (isEmail) {
+      return supabase.auth.signInWithPassword({ email: identifier, password })
     }
-    return { data }
+
+    const { data: resolvedEmail, error: lookupError } = await supabase.rpc('get_email_by_phone', {
+      p_phone: identifier,
+    })
+    if (lookupError || !resolvedEmail) {
+      return { error: { message: 'No account found with that phone number.' } }
+    }
+    return supabase.auth.signInWithPassword({ email: resolvedEmail, password })
   }
 
-  async function signIn({ email, password }) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+  // Step 1 of signup: creates the (unconfirmed) auth account and triggers the OTP email
+  async function startSignup({ fullName, email, phone, password }) {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: fullName, phone } },
+    })
     return { data, error }
+  }
+
+  // Step 2 of signup: user enters the 6-digit code from their email
+  async function verifySignupOtp({ email, token }) {
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' })
+    return { data, error }
+  }
+
+  async function resendSignupOtp({ email }) {
+    return supabase.auth.resend({ type: 'signup', email })
   }
 
   async function signOut() {
@@ -51,7 +72,7 @@ export function AuthProvider({ children }) {
   const value = {
     session, user: session?.user ?? null, profile,
     isAdmin: profile?.role === 'admin', loading,
-    signUp, signIn, signOut,
+    signInWithIdentifier, startSignup, verifySignupOtp, resendSignupOtp, signOut,
     refreshProfile: () => loadProfile(session?.user?.id),
   }
 

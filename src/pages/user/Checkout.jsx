@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState , useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Truck, ShieldCheck } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
@@ -11,6 +11,10 @@ export default function Checkout() {
   const { items, clearCart } = useCart()
   const { user, profile } = useAuth()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!user) navigate('/login', { state: { from: '/checkout' } })
+  }, [user])
 
   const [form, setForm] = useState({
     fullName: profile?.full_name ?? '',

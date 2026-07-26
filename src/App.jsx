@@ -12,6 +12,7 @@ import Checkout from './pages/user/Checkout'
 import Login from './pages/user/Login'
 import Signup from './pages/user/Signup'
 import OrderConfirmation from './pages/user/OrderConfirmation'
+import Account from './pages/user/Account'
 
 import AdminLogin from './pages/admin/AdminLogin'
 import Dashboard from './pages/admin/Dashboard'
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/account" element={<Account />} />
       </Route>
 
       <Route path="/admin/login" element={<AdminLogin />} />
