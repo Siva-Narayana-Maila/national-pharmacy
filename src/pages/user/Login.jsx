@@ -71,7 +71,10 @@ export default function Login() {
         </div>
 
         <div>
-          <label className="text-sm text-gray-700 font-medium">Password</label>
+          <div className="flex items-center justify-between">
+            <label className="text-sm text-gray-700 font-medium">Password</label>
+            <Link to="/forgot-password" className="text-xs text-brand-600 font-medium">Forgot password?</Link>
+          </div>
           <div className="mt-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2.5">
             <Lock size={16} className="text-gray-400" />
             <input

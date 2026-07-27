@@ -76,6 +76,21 @@ export function AuthProvider({ children }) {
     return supabase.auth.resend({ type: 'signup', email })
   }
 
+  async function requestPasswordReset({ email }) {
+    return supabase.auth.resetPasswordForEmail(email)
+  }
+
+  async function confirmPasswordReset({ email, token, newPassword }) {
+    const { error: verifyError } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' })
+    if (verifyError) return { error: verifyError }
+
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
+    if (updateError) return { error: updateError }
+
+    await supabase.auth.signOut()
+    return { error: null }
+  }
+
   async function signOut() {
     await supabase.auth.signOut()
   }
@@ -83,7 +98,8 @@ export function AuthProvider({ children }) {
   const value = {
     session, user: session?.user ?? null, profile,
     isAdmin: profile?.role === 'admin', loading,
-    signInWithIdentifier, startSignup, verifySignupOtp, resendSignupOtp, signOut,
+    signInWithIdentifier, startSignup, verifySignupOtp, resendSignupOtp,
+    requestPasswordReset, confirmPasswordReset, signOut,
     refreshProfile: () => loadProfile(session?.user?.id),
   }
 

@@ -12,6 +12,8 @@ import Checkout from './pages/user/Checkout'
 import Login from './pages/user/Login'
 import Signup from './pages/user/Signup'
 import OrderConfirmation from './pages/user/OrderConfirmation'
+import ForgotPassword from './pages/user/ForgotPassword'
+import ResetPassword from './pages/user/ResetPassword'
 import Account from './pages/user/Account'
 import Wishlist from './pages/user/Wishlist'
 
@@ -40,6 +42,8 @@ export default function App() {
         <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/account" element={<Account />} />
         <Route path="/wishlist" element={<Wishlist />} />
       </Route>
