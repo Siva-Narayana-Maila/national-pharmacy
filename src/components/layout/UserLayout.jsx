@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Search, Heart, ShoppingCart, User, Menu, Pill, CheckCircle2, Moon, Sun } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
+import { useWishlist } from '../../context/WishlistContext'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import WhatsAppButton from '../common/WhatsAppButton'
@@ -14,6 +15,7 @@ const navLinks = [
 
 export default function UserLayout() {
   const { totalItems, toast } = useCart()
+  const { totalItems: wishlistCount } = useWishlist()
   const { isDark, toggleTheme } = useTheme()
   const { user } = useAuth()
   const [query, setQuery] = useState('')
@@ -85,8 +87,13 @@ export default function UserLayout() {
             >
               {isDark ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-            <Link to="/wishlist" className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+            <Link to="/wishlist" className="relative text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
               <Heart size={20} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-2 -right-2 h-4 w-4 rounded-full bg-brand-500 text-white text-[10px] flex items-center justify-center">
+                  {wishlistCount}
+                </span>
+              )}
             </Link>
             <Link to="/cart" className="relative text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
               <ShoppingCart size={20} />

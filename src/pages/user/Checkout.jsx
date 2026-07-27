@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 
 const DELIVERY_FEE = 49
+const FREE_DELIVERY_THRESHOLD = 499
 
 export default function Checkout() {
   const { items, clearCart } = useCart()
@@ -80,7 +81,8 @@ export default function Checkout() {
         }
       })
       const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0)
-      const total = subtotal + DELIVERY_FEE
+      const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+      const total = subtotal + deliveryFee
 
       const { data: order, error: orderError } = await supabase
         .from('orders')
@@ -95,7 +97,7 @@ export default function Checkout() {
           pincode: form.pincode,
           payment_method: 'cod',
           subtotal,
-          delivery_fee: DELIVERY_FEE,
+          delivery_fee: deliveryFee,
           total,
           status: 'pending',
         })
@@ -183,14 +185,31 @@ export default function Checkout() {
           <ul className="space-y-1.5">
             {items.map((item) => (
               <li key={item.id} className="flex items-center justify-between text-sm text-gray-600">
-                <span className="truncate pr-2">{item.name}</span>
-                <span className="shrink-0 text-gray-400">Qty {item.quantity}</span>
+                <span className="truncate pr-2">{item.name} × {item.quantity}</span>
+                <span className="shrink-0 text-gray-900 font-medium">₹{item.price * item.quantity}</span>
               </li>
             ))}
           </ul>
-          <p className="text-xs text-gray-400 mt-3 flex items-center gap-1.5">
-            <ShieldCheck size={14} /> Final pricing is confirmed by our pharmacist after order review.
-          </p>
+          <div className="border-t border-gray-100 mt-3 pt-3 space-y-1.5">
+            <div className="flex justify-between text-sm text-gray-600">
+              <span>Subtotal</span>
+              <span>₹{items.reduce((sum, i) => sum + i.price * i.quantity, 0)}</span>
+            </div>
+            <div className="flex justify-between text-sm text-gray-600">
+              <span>Delivery</span>
+              <span>
+                {items.reduce((sum, i) => sum + i.price * i.quantity, 0) >= FREE_DELIVERY_THRESHOLD
+                  ? 'Free' : `₹${DELIVERY_FEE}`}
+              </span>
+            </div>
+            <div className="flex justify-between text-base font-semibold text-gray-900 pt-1">
+              <span>Total</span>
+              <span>
+                ₹{items.reduce((sum, i) => sum + i.price * i.quantity, 0) +
+                  (items.reduce((sum, i) => sum + i.price * i.quantity, 0) >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE)}
+              </span>
+            </div>
+          </div>
         </div>
 
         {error && <p className="text-sm text-red-500">{error}</p>}

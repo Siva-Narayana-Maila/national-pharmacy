@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShieldCheck, Truck, Clock, ShoppingCart, Check, Pill, Search, Package, MapPin, Star, Quote } from 'lucide-react'
+import { ShieldCheck, Truck, Clock, ShoppingCart, Check, Pill, Search, Package, MapPin, Star, Quote, Heart } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../context/CartContext'
 import { getCategoryIcon } from '../../lib/categoryIcons'
+import { useWishlist } from '../../context/WishlistContext'
+
+const steps = [
+  { icon: Package, step: 'Step 01', title: 'Order Placed', desc: 'Instant confirmation & pharmacist review' },
+  { icon: Clock, step: 'Step 02', title: 'Packed & Verified', desc: 'Quality check within 2 hours' },
+  { icon: MapPin, step: 'Step 03', title: 'Out for Delivery', desc: 'On its way to you' },
+  { icon: Truck, step: 'Step 04', title: 'Delivered Safely', desc: 'Temperature-controlled, tamper-proof' },
+]
 
 function MedicineCard({ medicine }) {
   const { addItem } = useCart()
+  const { isWishlisted, toggleWishlist } = useWishlist()
   const [added, setAdded] = useState(false)
+  const wishlisted = isWishlisted(medicine.id)
 
   function handleAddToCart(e) {
     e.preventDefault()
@@ -17,10 +27,32 @@ function MedicineCard({ medicine }) {
     setTimeout(() => setAdded(false), 1500)
   }
 
+  function handleToggleWishlist(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    toggleWishlist(medicine)
+  }
+
+  const discount = medicine.mrp && medicine.mrp > medicine.price
+    ? Math.round(((medicine.mrp - medicine.price) / medicine.mrp) * 100)
+    : null
+
   return (
     <div className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow group">
       <Link to={`/medicines/${medicine.id}`}>
-        <div className="aspect-square bg-gray-50 flex items-center justify-center">
+        <div className="aspect-square bg-gray-50 flex items-center justify-center relative">
+          {discount && (
+            <span className="absolute top-2 left-2 bg-brand-500 text-white text-[10px] font-medium px-2 py-1 rounded-full">
+              {discount}% OFF
+            </span>
+          )}
+          <button
+            onClick={handleToggleWishlist}
+            className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white shadow flex items-center justify-center"
+            aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          >
+            <Heart size={14} className={wishlisted ? 'text-red-500' : 'text-gray-400'} fill={wishlisted ? 'currentColor' : 'none'} />
+          </button>
           {medicine.image_url ? (
             <img src={medicine.image_url} alt={medicine.name} className="w-full h-full object-cover" />
           ) : (
@@ -33,6 +65,12 @@ function MedicineCard({ medicine }) {
           <p className="text-sm font-medium text-gray-900 line-clamp-2">{medicine.name}</p>
           {medicine.brand && <p className="text-xs text-gray-400 mt-0.5">{medicine.brand}</p>}
         </Link>
+        <div className="flex items-center gap-1.5 mt-1.5">
+          <span className="text-sm font-semibold text-gray-900">₹{medicine.price}</span>
+          {medicine.mrp && medicine.mrp > medicine.price && (
+            <span className="text-xs text-gray-400 line-through">₹{medicine.mrp}</span>
+          )}
+        </div>
         <button
           onClick={handleAddToCart}
           className={`mt-2 w-full flex items-center justify-center gap-1.5 text-sm font-medium py-2 rounded-lg transition-colors ${
@@ -46,13 +84,6 @@ function MedicineCard({ medicine }) {
   )
 }
 
-const steps = [
-  { icon: Package, step: 'Step 01', title: 'Order Placed', desc: 'Instant confirmation & pharmacist review' },
-  { icon: Clock, step: 'Step 02', title: 'Packed & Verified', desc: 'Quality check within 2 hours' },
-  { icon: MapPin, step: 'Step 03', title: 'Out for Delivery', desc: 'On its way to you' },
-  { icon: Truck, step: 'Step 04', title: 'Delivered Safely', desc: 'Temperature-controlled, tamper-proof' },
-]
-
 export default function Home() {
   const [categories, setCategories] = useState([])
   const [medicines, setMedicines] = useState([])
@@ -64,8 +95,9 @@ export default function Home() {
         supabase.from('categories').select('id, name').eq('status', 'active').order('name'),
         supabase
           .from('medicines')
-          .select('id, name, brand, image_url')
+          .select('id, name, brand, image_url, price, mrp')
           .eq('status', 'active')
+          .eq('is_featured', true)
           .order('created_at', { ascending: false })
           .limit(8),
       ])
@@ -175,12 +207,10 @@ export default function Home() {
         )}
       </section>
 
-      {/* How It Works */}
       <section className="max-w-6xl mx-auto px-4 py-14">
         <div className="border border-gray-100 rounded-2xl p-8 sm:p-12">
           <p className="text-xs font-medium text-brand-600 uppercase tracking-wide text-center">How it works</p>
           <h2 className="text-2xl font-semibold text-center mt-1 mb-10">Safe Delivery, Every Step</h2>
-
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 relative">
             {steps.map(({ icon: Icon, step, title, desc }) => (
               <div key={step} className="flex flex-col items-center text-center gap-2">

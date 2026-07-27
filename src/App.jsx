@@ -13,6 +13,7 @@ import Login from './pages/user/Login'
 import Signup from './pages/user/Signup'
 import OrderConfirmation from './pages/user/OrderConfirmation'
 import Account from './pages/user/Account'
+import Wishlist from './pages/user/Wishlist'
 
 import AdminLogin from './pages/admin/AdminLogin'
 import Dashboard from './pages/admin/Dashboard'
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/wishlist" element={<Wishlist />} />
       </Route>
 
       <Route path="/admin/login" element={<AdminLogin />} />

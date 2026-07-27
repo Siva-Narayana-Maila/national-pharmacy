@@ -9,7 +9,7 @@ export default function Signup() {
   const location = useLocation()
 
   const [step, setStep] = useState('details') // 'details' | 'otp'
-  const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '' })
+  const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', confirmPassword: '' })
   const [otp, setOtp] = useState('')
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
@@ -28,10 +28,19 @@ export default function Signup() {
       return
     }
 
+    if (form.password !== form.confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+
     setSubmitting(true)
     const { error } = await startSignup(form)
     setSubmitting(false)
 
+    if (error?.message === 'ALREADY_REGISTERED') {
+      setError('You\u2019re already registered. Please log in with your credentials instead.')
+      return
+    }
     if (error) {
       setError(error.message)
       return
@@ -131,7 +140,7 @@ export default function Signup() {
           <div className="mt-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2.5">
             <Mail size={16} className="text-gray-400" />
             <input name="email" type="email" value={form.email} onChange={handleChange} required
-              placeholder="you@example.com" className="flex-1 text-sm outline-none" />
+              placeholder="Enter your email" className="flex-1 text-sm outline-none" />
           </div>
         </div>
 
@@ -140,7 +149,7 @@ export default function Signup() {
           <div className="mt-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2.5">
             <Phone size={16} className="text-gray-400" />
             <input name="phone" value={form.phone} onChange={handleChange} required
-              placeholder="Phone number" className="flex-1 text-sm outline-none" />
+              placeholder="Enter your phone number" className="flex-1 text-sm outline-none" />
           </div>
         </div>
 
@@ -153,7 +162,36 @@ export default function Signup() {
           </div>
         </div>
 
+        <div>
+          <label className="text-sm text-gray-700 font-medium">Confirm Password</label>
+          <div className={`mt-1 flex items-center gap-2 border rounded-lg px-3 py-2.5 ${
+            form.confirmPassword && form.confirmPassword !== form.password
+              ? 'border-red-300' : 'border-gray-200'
+          }`}>
+            <Lock size={16} className="text-gray-400" />
+            <input name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} required
+              placeholder="Re-enter your password" className="flex-1 text-sm outline-none" />
+          </div>
+          {form.confirmPassword && form.confirmPassword !== form.password && (
+            <p className="text-xs text-red-500 mt-1">Passwords do not match.</p>
+          )}
+        </div>
+
         {error && <p className="text-sm text-red-500">{error}</p>}
+
+        {error && (
+          <p className="text-sm text-red-500">
+            {error}
+            {error.includes('already registered') && (
+              <>
+                {' '}
+                <Link to="/login" state={location.state} className="underline font-medium">
+                  Log in →
+                </Link>
+              </>
+            )}
+          </p>
+        )}
 
         <button
           type="submit"

@@ -46,12 +46,23 @@ export function AuthProvider({ children }) {
   }
 
   // Step 1 of signup: creates the (unconfirmed) auth account and triggers the OTP email
+  // Step 1 of signup: creates the (unconfirmed) auth account and triggers the OTP email
   async function startSignup({ fullName, email, phone, password }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName, phone } },
     })
+
+    if (error) return { data, error }
+
+    // Supabase quirk: signing up with an email that's already registered and
+    // confirmed returns success (no error) but an empty identities array —
+    // this is the documented way to detect it.
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return { data, error: { message: 'ALREADY_REGISTERED' } }
+    }
+
     return { data, error }
   }
 

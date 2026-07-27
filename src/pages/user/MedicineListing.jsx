@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, Pill, ShoppingCart, Check, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, Pill, ShoppingCart, Check, AlertTriangle, ChevronLeft, ChevronRight, Heart } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../context/CartContext'
-import { getCategoryIcon } from '../../lib/categoryIcons'
+import { useWishlist } from '../../context/WishlistContext'
 
 const PAGE_SIZE = 8
-
 function MedicineCard({ medicine }) {
   const { addItem } = useCart()
+  const { isWishlisted, toggleWishlist } = useWishlist()
   const [added, setAdded] = useState(false)
+  const wishlisted = isWishlisted(medicine.id)
 
   function handleAddToCart(e) {
     e.preventDefault()
@@ -19,15 +20,39 @@ function MedicineCard({ medicine }) {
     setTimeout(() => setAdded(false), 1500)
   }
 
+  function handleToggleWishlist(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    toggleWishlist(medicine)
+  }
+
+  const discount = medicine.mrp && medicine.mrp > medicine.price
+    ? Math.round(((medicine.mrp - medicine.price) / medicine.mrp) * 100)
+    : null
+
   return (
     <div className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow relative">
       <Link to={`/medicines/${medicine.id}`}>
         <div className="aspect-square bg-gray-50 flex items-center justify-center relative">
-          {medicine.rx_required && (
-            <span className="absolute top-2 left-2 flex items-center gap-1 bg-red-500 text-white text-[10px] font-medium px-2 py-1 rounded-full">
-              <AlertTriangle size={10} /> Rx
-            </span>
-          )}
+          <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">
+            {discount && (
+              <span className="bg-brand-500 text-white text-[10px] font-medium px-2 py-1 rounded-full">
+                {discount}% OFF
+              </span>
+            )}
+            {medicine.rx_required && (
+              <span className="flex items-center gap-1 bg-red-500 text-white text-[10px] font-medium px-2 py-1 rounded-full">
+                <AlertTriangle size={10} /> Rx
+              </span>
+            )}
+          </div>
+          <button
+            onClick={handleToggleWishlist}
+            className="absolute top-2 right-2 h-7 w-7 rounded-full bg-white shadow flex items-center justify-center"
+            aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          >
+            <Heart size={14} className={wishlisted ? 'text-red-500' : 'text-gray-400'} fill={wishlisted ? 'currentColor' : 'none'} />
+          </button>
           {medicine.image_url ? (
             <img src={medicine.image_url} alt={medicine.name} className="w-full h-full object-cover" />
           ) : (
@@ -43,6 +68,12 @@ function MedicineCard({ medicine }) {
           <p className="text-sm font-medium text-gray-900 line-clamp-2">{medicine.name}</p>
           {medicine.brand && <p className="text-xs text-gray-400 mt-0.5">{medicine.brand}</p>}
         </Link>
+        <div className="flex items-center gap-1.5 mt-1.5">
+          <span className="text-sm font-semibold text-gray-900">₹{medicine.price}</span>
+          {medicine.mrp && medicine.mrp > medicine.price && (
+            <span className="text-xs text-gray-400 line-through">₹{medicine.mrp}</span>
+          )}
+        </div>
         <button
           onClick={handleAddToCart}
           className={`mt-2 w-full flex items-center justify-center gap-1.5 text-sm font-medium py-2 rounded-lg transition-colors ${
@@ -75,7 +106,7 @@ export default function MedicineListing() {
         supabase.from('categories').select('id, name').eq('status', 'active').order('name'),
         supabase
           .from('medicines')
-          .select('id, name, brand, image_url, rx_required, category_id, categories(name)')
+          .select('id, name, brand, image_url, price, mrp, rx_required, category_id, categories(name)')
           .eq('status', 'active'),
       ])
       setCategories(cats ?? [])
@@ -98,6 +129,8 @@ export default function MedicineListing() {
     }
     if (sortBy === 'name-asc') list.sort((a, b) => a.name.localeCompare(b.name))
     if (sortBy === 'name-desc') list.sort((a, b) => b.name.localeCompare(a.name))
+    if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price)
+    if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price)
     return list
   }, [medicines, activeCategory, searchTerm, sortBy])
 
@@ -136,11 +169,12 @@ export default function MedicineListing() {
           <option value="newest">Newest</option>
           <option value="name-asc">Name: A to Z</option>
           <option value="name-desc">Name: Z to A</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
         </select>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6">
-        {/* Sidebar */}
         <aside className="space-y-4">
           <form onSubmit={handleSearchSubmit} className="border border-gray-100 rounded-xl p-3">
             <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2">
@@ -180,14 +214,11 @@ export default function MedicineListing() {
           </div>
         </aside>
 
-        {/* Results */}
         <div>
           {loading ? (
             <p className="text-center text-gray-400 py-16">Loading medicines…</p>
           ) : pageItems.length === 0 ? (
-            <p className="text-center text-gray-400 py-16">
-              No medicines match your filters.
-            </p>
+            <p className="text-center text-gray-400 py-16">No medicines match your filters.</p>
           ) : (
             <>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

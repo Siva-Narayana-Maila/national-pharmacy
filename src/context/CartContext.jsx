@@ -10,7 +10,7 @@ export function CartProvider({ children }) {
       return raw ? JSON.parse(raw) : []
     } catch { return [] }
   })
-  const [toast, setToast] = useState(null) // { id, message }
+  const [toast, setToast] = useState(null)
   const toastTimer = useRef(null)
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export function CartProvider({ children }) {
   function showToast(message) {
     if (toastTimer.current) clearTimeout(toastTimer.current)
     setToast({ id: Date.now(), message })
-    toastTimer.current = setTimeout(() => setToast(null), 2000)
+    toastTimer.current = setTimeout(() => setToast(null), 1000)
   }
 
   function addItem(medicine, qty = 1) {
@@ -29,7 +29,14 @@ export function CartProvider({ children }) {
       if (existing) {
         return prev.map((i) => (i.id === medicine.id ? { ...i, quantity: i.quantity + qty } : i))
       }
-      return [...prev, { id: medicine.id, name: medicine.name, image_url: medicine.image_url, quantity: qty }]
+      return [...prev, {
+        id: medicine.id,
+        name: medicine.name,
+        image_url: medicine.image_url,
+        price: medicine.price ?? 0,
+        mrp: medicine.mrp ?? null,
+        quantity: qty,
+      }]
     })
     showToast(`${medicine.name} added to cart`)
   }
@@ -46,9 +53,10 @@ export function CartProvider({ children }) {
   function clearCart() { setItems([]) }
 
   const totalItems = items.reduce((sum, i) => sum + i.quantity, 0)
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
 
   return (
-    <CartContext.Provider value={{ items, addItem, updateQuantity, removeItem, clearCart, totalItems, toast }}>
+    <CartContext.Provider value={{ items, addItem, updateQuantity, removeItem, clearCart, totalItems, subtotal, toast }}>
       {children}
     </CartContext.Provider>
   )

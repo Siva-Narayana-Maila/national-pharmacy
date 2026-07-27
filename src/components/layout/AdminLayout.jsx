@@ -1,23 +1,21 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  LayoutGrid, Pill, Tags, ShoppingBag, Users, Boxes, Ticket, BarChart3, Settings, Store, LogOut,
+  LayoutGrid, Pill, ShoppingBag, Users, BarChart3, FileSpreadsheet, Settings, Store, LogOut, Plus,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 
 const navItems = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutGrid },
   { to: '/admin/medicines', label: 'Medicines', icon: Pill },
-  { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   { to: '/admin/customers', label: 'Customers', icon: Users },
-  { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
-  { to: '/admin/coupons', label: 'Coupons', icon: Ticket },
   { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/admin/export-sales', label: 'Export Sales', icon: FileSpreadsheet },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
 export default function AdminLayout() {
-  const { signOut } = useAuth()
+  const { signOut, profile, user } = useAuth()
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -27,12 +25,14 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-gray-50">
-      <aside className="w-64 shrink-0 bg-navy-900 text-gray-300 flex flex-col">
-        <div className="flex items-center gap-2 px-5 py-5 border-b border-white/10">
-          <span className="h-8 w-8 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold">N</span>
+      <aside className="w-64 shrink-0 bg-white border-r border-gray-100 flex flex-col">
+        <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
+          <span className="h-10 w-10 rounded-xl bg-brand-500 flex items-center justify-center text-white">
+            <Plus size={20} strokeWidth={3} />
+          </span>
           <div>
-            <p className="text-white font-semibold leading-tight">National Pharmacy</p>
-            <p className="text-[11px] uppercase tracking-wide text-gray-500">Admin Console</p>
+            <p className="text-gray-900 font-bold leading-tight">National Pharmacy</p>
+            <p className="text-xs text-gray-400">Admin Panel</p>
           </div>
         </div>
 
@@ -42,8 +42,8 @@ export default function AdminLayout() {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                  isActive ? 'bg-brand-500 text-white' : 'hover:bg-white/5 hover:text-white'
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive ? 'bg-brand-500 text-white' : 'text-gray-600 hover:bg-gray-50'
                 }`
               }
             >
@@ -53,15 +53,25 @@ export default function AdminLayout() {
           ))}
         </nav>
 
-        <div className="px-3 py-4 border-t border-white/10 space-y-1">
-          <a href="/" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm hover:bg-white/5 hover:text-white">
-            <Store size={18} />
-            Back to Store
+        <div className="px-3 py-3 border-t border-gray-100 space-y-2">
+          <a> 
+            href="/"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-500 hover:bg-gray-50"
+            <Store size={16} />
+            View store
           </a>
-          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-400 hover:bg-white/5">
-            <LogOut size={18} />
-            Logout
-          </button>
+          <div className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gray-50">
+            <span className="h-8 w-8 rounded-full bg-gray-200 text-gray-600 text-sm font-medium flex items-center justify-center">
+              {(profile?.full_name || 'A').charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-gray-900 truncate">{profile?.full_name || 'Store Administrator'}</p>
+              <p className="text-xs text-gray-400 truncate">{user?.email}</p>
+            </div>
+            <button onClick={handleLogout} aria-label="Log out" className="text-gray-400 hover:text-red-500">
+              <LogOut size={16} />
+            </button>
+          </div>
         </div>
       </aside>
 

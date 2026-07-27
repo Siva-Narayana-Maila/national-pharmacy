@@ -57,7 +57,7 @@ export default function Login() {
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required
-              placeholder="you@example.com or 9876543210"
+              placeholder="Email or phone number"
               className="flex-1 text-sm outline-none"
             />
           </div>
@@ -72,7 +72,7 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              placeholder="••••••••"
+              placeholder="Enter password"
               className="flex-1 text-sm outline-none"
             />
           </div>
