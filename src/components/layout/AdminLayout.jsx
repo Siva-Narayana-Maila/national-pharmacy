@@ -3,6 +3,7 @@ import {
   LayoutGrid, Pill, ShoppingBag, Users, BarChart3, FileSpreadsheet, Settings, Store, LogOut, Plus,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useStoreSettings } from '../../hooks/useStoreSettings'
 
 const navItems = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -16,6 +17,8 @@ const navItems = [
 
 export default function AdminLayout() {
   const { signOut, profile, user } = useAuth()
+  const { settings } = useStoreSettings()
+  const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -27,11 +30,15 @@ export default function AdminLayout() {
     <div className="min-h-screen flex bg-gray-50">
       <aside className="w-64 shrink-0 bg-white border-r border-gray-100 flex flex-col">
         <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
-          <span className="h-10 w-10 rounded-xl bg-brand-500 flex items-center justify-center text-white">
-            <Plus size={20} strokeWidth={3} />
-          </span>
+          {settings?.logo_url ? (
+            <img src={settings.logo_url} alt={pharmacyName} className="h-10 w-10 rounded-xl object-cover" />
+          ) : (
+            <span className="h-10 w-10 rounded-xl bg-brand-500 flex items-center justify-center text-white">
+              <Plus size={20} strokeWidth={3} />
+            </span>
+          )}
           <div>
-            <p className="text-gray-900 font-bold leading-tight">National Pharmacy</p>
+            <p className="text-gray-900 font-bold leading-tight">{pharmacyName}</p>
             <p className="text-xs text-gray-400">Admin Panel</p>
           </div>
         </div>
@@ -54,9 +61,10 @@ export default function AdminLayout() {
         </nav>
 
         <div className="px-3 py-3 border-t border-gray-100 space-y-2">
-          <a> 
+          <a 
             href="/"
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-500 hover:bg-gray-50"
+          >
             <Store size={16} />
             View store
           </a>

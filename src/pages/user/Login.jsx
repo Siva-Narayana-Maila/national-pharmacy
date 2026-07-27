@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Pill, User, Lock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useStoreSettings } from '../../hooks/useStoreSettings'
 
 export default function Login() {
   const { signInWithIdentifier } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const { settings } = useStoreSettings()
+  const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -35,11 +38,15 @@ export default function Login() {
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="text-center mb-8">
-        <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
-          <Pill size={22} />
-        </span>
+        {settings?.logo_url ? (
+          <img src={settings.logo_url} alt={pharmacyName} className="h-12 w-12 rounded-xl object-cover mx-auto mb-3" />
+        ) : (
+          <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
+            <Pill size={22} />
+          </span>
+        )}
         <h1 className="text-xl font-semibold text-gray-900">Welcome back</h1>
-        <p className="text-sm text-gray-500 mt-1">Log in to your National Pharmacy account</p>
+        <p className="text-sm text-gray-500 mt-1">Log in to your {pharmacyName} account</p>
       </div>
 
       {location.state?.from === '/checkout' && (

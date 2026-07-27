@@ -3,10 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { Plus, Mail, Lock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
+import { useStoreSettings } from '../../hooks/useStoreSettings'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
   const { refreshProfile } = useAuth()
+  const { settings } = useStoreSettings()
+  const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -48,10 +51,14 @@ export default function AdminLogin() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
-            <Plus size={24} strokeWidth={3} />
-          </span>
-          <h1 className="text-lg font-bold text-gray-900">National Pharmacy</h1>
+          {settings?.logo_url ? (
+            <img src={settings.logo_url} alt={pharmacyName} className="h-12 w-12 rounded-xl object-cover mx-auto mb-3" />
+          ) : (
+            <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
+              <Plus size={24} strokeWidth={3} />
+            </span>
+          )}
+          <h1 className="text-lg font-bold text-gray-900">{pharmacyName}</h1>
           <p className="text-xs text-gray-400 uppercase tracking-wide">Admin Panel</p>
         </div>
 

@@ -25,6 +25,7 @@ import Inventory from './pages/admin/Inventory'
 import Coupons from './pages/admin/Coupons'
 import Reports from './pages/admin/Reports'
 import Settings from './pages/admin/Settings'
+import ExportSales from './pages/admin/ExportSales'
 
 export default function App() {
   return (
@@ -55,6 +56,7 @@ export default function App() {
         <Route path="coupons" element={<Coupons />} />
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="export-sales" element={<ExportSales />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

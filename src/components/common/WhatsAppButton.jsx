@@ -2,7 +2,7 @@ import { MessageCircle } from 'lucide-react'
 
 export default function WhatsAppButton() {
   const number = import.meta.env.VITE_WHATSAPP_NUMBER
-  const message = encodeURIComponent('Hi, I have a question about medicines on National Pharmacy.')
+  const message = encodeURIComponent('Hi, I have a question about medicines on NATIONAL PHARMA.')
   const href = `https://wa.me/${number}?text=${message}`
 
   return (

@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Pill, Mail, Lock, User, Phone, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useStoreSettings } from '../../hooks/useStoreSettings'
 
 export default function Signup() {
   const { startSignup, verifySignupOtp, resendSignupOtp } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-
+  const { settings } = useStoreSettings()
+  const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
   const [step, setStep] = useState('details') // 'details' | 'otp'
   const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', confirmPassword: '' })
   const [otp, setOtp] = useState('')
@@ -122,7 +124,7 @@ export default function Signup() {
           <Pill size={22} />
         </span>
         <h1 className="text-xl font-semibold text-gray-900">Create your account</h1>
-        <p className="text-sm text-gray-500 mt-1">Join National Pharmacy for faster checkout</p>
+        <p className="text-sm text-gray-500 mt-1">Join {pharmacyName} for faster checkout</p>
       </div>
 
       <form onSubmit={handleDetailsSubmit} className="space-y-4">

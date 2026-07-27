@@ -5,6 +5,7 @@ import { useCart } from '../../context/CartContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
+import { useStoreSettings } from '../../hooks/useStoreSettings'
 import WhatsAppButton from '../common/WhatsAppButton'
 
 const navLinks = [
@@ -18,6 +19,8 @@ export default function UserLayout() {
   const { totalItems: wishlistCount } = useWishlist()
   const { isDark, toggleTheme } = useTheme()
   const { user } = useAuth()
+  const { settings } = useStoreSettings()
+  const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
 
@@ -41,12 +44,16 @@ export default function UserLayout() {
       <header className="sticky top-0 z-30 bg-white dark:bg-navy-800 border-b border-gray-100 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="h-9 w-9 rounded-lg bg-brand-500 flex items-center justify-center text-white">
-              <Pill size={18} />
-            </span>
+            {settings?.logo_url ? (
+              <img src={settings.logo_url} alt={pharmacyName} className="h-9 w-9 rounded-lg object-cover" />
+            ) : (
+              <span className="h-9 w-9 rounded-lg bg-brand-500 flex items-center justify-center text-white">
+                <Pill size={18} />
+              </span>
+            )}
             <div className="leading-tight">
-              <p className="font-semibold text-gray-900 dark:text-white">National Pharmacy</p>
-              <p className="text-[10px] uppercase tracking-wide text-gray-400">Clinical Pharmacy</p>
+              <p className="font-semibold text-gray-900 dark:text-white">{pharmacyName}</p>
+              <p className="text-[10px] uppercase tracking-wide text-gray-400">Wide Range of Drugs &amp; Cosmetics</p>
             </div>
           </Link>
 
@@ -120,7 +127,7 @@ export default function UserLayout() {
       <footer className="bg-navy-900 text-gray-300 mt-16">
         <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
           <div>
-            <p className="text-white font-semibold mb-2">National Pharmacy</p>
+            <p className="text-white font-semibold mb-2">{pharmacyName}</p>
             <p className="text-sm text-gray-400">
               Your trusted online pharmacy delivering genuine medicines safely to your doorstep.
             </p>
@@ -136,8 +143,8 @@ export default function UserLayout() {
           </div>
           <div>
             <p className="text-white font-medium mb-2">Customer Support</p>
-            <p className="text-sm text-gray-400">24 Wellness Avenue, Bengaluru 560001</p>
-            <p className="text-sm text-gray-400">1800-200-4400</p>
+            <p className="text-sm text-gray-400">182/8 Brookfield Circle, Singena Agrahara, Electronic City, Bangalore - 560100</p>
+            <p className="text-sm text-gray-400">99164 94513 · 84890 36009</p>
           </div>
         </div>
       </footer>
