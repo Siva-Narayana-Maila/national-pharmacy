@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Minus, Plus, Trash2, Pill, ShoppingBag } from 'lucide-react'
+import { Minus, Plus, Trash2, Pill, ShoppingBag, BadgePercent } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
+import { calculateDiscount } from '../../lib/pricing'
 
 const DELIVERY_FEE = 49
 const FREE_DELIVERY_THRESHOLD = 499
@@ -37,9 +38,11 @@ export default function Cart() {
     )
   }
 
-  const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
-  const total = subtotal + deliveryFee
-  const remainingForFree = FREE_DELIVERY_THRESHOLD - subtotal
+  const { rate: discountRate, amount: discountAmount } = calculateDiscount(subtotal)
+  const discountedSubtotal = subtotal - discountAmount
+  const deliveryFee = discountedSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+  const total = discountedSubtotal + deliveryFee
+  const remainingForFree = FREE_DELIVERY_THRESHOLD - discountedSubtotal
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
@@ -103,10 +106,20 @@ export default function Cart() {
 
         <div className="border border-gray-100 rounded-xl p-5 h-fit">
           <h2 className="text-sm font-semibold text-gray-900 mb-4">Order Summary</h2>
+
+          <div className="flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-medium px-3 py-2 rounded-lg mb-4">
+            <BadgePercent size={14} />
+            {Math.round(discountRate * 100)}% discount applied automatically
+          </div>
+
           <div className="space-y-2 text-sm">
             <div className="flex justify-between text-gray-600">
               <span>Subtotal</span>
               <span>₹{subtotal}</span>
+            </div>
+            <div className="flex justify-between text-brand-600">
+              <span>Discount ({Math.round(discountRate * 100)}%)</span>
+              <span>−₹{discountAmount}</span>
             </div>
             <div className="flex justify-between text-gray-600">
               <span>Delivery</span>

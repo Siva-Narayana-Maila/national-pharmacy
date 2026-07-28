@@ -1,9 +1,10 @@
-import { useState , useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Truck, ShieldCheck } from 'lucide-react'
+import { Truck, ShieldCheck, BadgePercent } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
+import { calculateDiscount } from '../../lib/pricing'
 
 const DELIVERY_FEE = 49
 const FREE_DELIVERY_THRESHOLD = 499
@@ -81,8 +82,10 @@ export default function Checkout() {
         }
       })
       const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0)
-      const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
-      const total = subtotal + deliveryFee
+      const { amount: discountAmount } = calculateDiscount(subtotal)
+      const discountedSubtotal = subtotal - discountAmount
+      const deliveryFee = discountedSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+      const total = discountedSubtotal + deliveryFee
 
       const { data: order, error: orderError } = await supabase
         .from('orders')
@@ -97,6 +100,7 @@ export default function Checkout() {
           pincode: form.pincode,
           payment_method: 'cod',
           subtotal,
+          discount_amount: discountAmount,
           delivery_fee: deliveryFee,
           total,
           status: 'pending',
@@ -182,34 +186,50 @@ export default function Checkout() {
 
         <div className="border border-gray-100 rounded-xl p-5">
           <h2 className="text-sm font-semibold text-gray-900 mb-3">Order Summary</h2>
-          <ul className="space-y-1.5">
-            {items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between text-sm text-gray-600">
-                <span className="truncate pr-2">{item.name} × {item.quantity}</span>
-                <span className="shrink-0 text-gray-900 font-medium">₹{item.price * item.quantity}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="border-t border-gray-100 mt-3 pt-3 space-y-1.5">
-            <div className="flex justify-between text-sm text-gray-600">
-              <span>Subtotal</span>
-              <span>₹{items.reduce((sum, i) => sum + i.price * i.quantity, 0)}</span>
-            </div>
-            <div className="flex justify-between text-sm text-gray-600">
-              <span>Delivery</span>
-              <span>
-                {items.reduce((sum, i) => sum + i.price * i.quantity, 0) >= FREE_DELIVERY_THRESHOLD
-                  ? 'Free' : `₹${DELIVERY_FEE}`}
-              </span>
-            </div>
-            <div className="flex justify-between text-base font-semibold text-gray-900 pt-1">
-              <span>Total</span>
-              <span>
-                ₹{items.reduce((sum, i) => sum + i.price * i.quantity, 0) +
-                  (items.reduce((sum, i) => sum + i.price * i.quantity, 0) >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE)}
-              </span>
-            </div>
-          </div>
+
+          {(() => {
+            const rawSubtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
+            const { rate, amount: discountAmount } = calculateDiscount(rawSubtotal)
+            const discountedSubtotal = rawSubtotal - discountAmount
+            const deliveryFee = discountedSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+            const total = discountedSubtotal + deliveryFee
+
+            return (
+              <>
+                <div className="flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-medium px-3 py-2 rounded-lg mb-3">
+                  <BadgePercent size={14} />
+                  {Math.round(rate * 100)}% discount applied automatically
+                </div>
+
+                <ul className="space-y-1.5">
+                  {items.map((item) => (
+                    <li key={item.id} className="flex items-center justify-between text-sm text-gray-600">
+                      <span className="truncate pr-2">{item.name} × {item.quantity}</span>
+                      <span className="shrink-0 text-gray-900 font-medium">₹{item.price * item.quantity}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t border-gray-100 mt-3 pt-3 space-y-1.5">
+                  <div className="flex justify-between text-sm text-gray-600">
+                    <span>Subtotal</span>
+                    <span>₹{rawSubtotal}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-brand-600">
+                    <span>Discount ({Math.round(rate * 100)}%)</span>
+                    <span>−₹{discountAmount}</span>
+                  </div>
+                  <div className="flex justify-between text-sm text-gray-600">
+                    <span>Delivery</span>
+                    <span>{deliveryFee === 0 ? 'Free' : `₹${deliveryFee}`}</span>
+                  </div>
+                  <div className="flex justify-between text-base font-semibold text-gray-900 pt-1">
+                    <span>Total</span>
+                    <span>₹{total}</span>
+                  </div>
+                </div>
+              </>
+            )
+          })()}
         </div>
 
         {error && <p className="text-sm text-red-500">{error}</p>}

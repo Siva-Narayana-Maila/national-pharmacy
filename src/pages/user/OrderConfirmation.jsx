@@ -71,6 +71,12 @@ export default function OrderConfirmation() {
             <span>Subtotal</span>
             <span>₹{order.subtotal}</span>
           </div>
+          {order.discount_amount > 0 && (
+            <div className="flex justify-between text-sm text-brand-600">
+              <span>Discount</span>
+              <span>−₹{order.discount_amount}</span>
+            </div>
+          )}
           <div className="flex justify-between text-sm text-gray-600">
             <span>Delivery</span>
             <span>{order.delivery_fee === 0 ? 'Free' : `₹${order.delivery_fee}`}</span>

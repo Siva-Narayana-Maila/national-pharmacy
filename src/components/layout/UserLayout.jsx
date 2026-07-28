@@ -1,13 +1,15 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { useState } from 'react'
-import { Search, Heart, ShoppingCart, User, Menu, Pill, CheckCircle2, Moon, Sun } from 'lucide-react'
+import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Heart, ShoppingCart, User, Menu, Pill, CheckCircle2, Moon, Sun, MapPin } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
-import SearchAutocomplete from '../common/SearchAutocomplete'
 import { useWishlist } from '../../context/WishlistContext'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
 import { useStoreSettings } from '../../hooks/useStoreSettings'
+import SearchAutocomplete from '../common/SearchAutocomplete'
 import WhatsAppButton from '../common/WhatsAppButton'
+
+const SHOP_ADDRESS = '182/8 Brookfield Circle, Singena Agrahara, Electronic City, Bangalore - 560100'
+const MAPS_URL = `https://maps.app.goo.gl/w3dE3yPF7ZB6Qkas6`
 
 const navLinks = [
   { to: '/', label: 'Home' },
@@ -23,7 +25,6 @@ export default function UserLayout() {
   const { settings } = useStoreSettings()
   const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
 
-
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-navy-900">
       {toast && (
@@ -37,7 +38,7 @@ export default function UserLayout() {
       )}
 
       <header className="sticky top-0 z-30 bg-white dark:bg-navy-800 border-b border-gray-100 dark:border-white/10">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 lg:gap-6">
           <Link to="/" className="flex items-center gap-2 shrink-0">
             {settings?.logo_url ? (
               <img src={settings.logo_url} alt={pharmacyName} className="h-9 w-9 rounded-lg object-cover" />
@@ -46,13 +47,13 @@ export default function UserLayout() {
                 <Pill size={18} />
               </span>
             )}
-            <div className="leading-tight">
+            <div className="leading-tight hidden sm:block">
               <p className="font-semibold text-gray-900 dark:text-white">{pharmacyName}</p>
               <p className="text-[10px] uppercase tracking-wide text-gray-400">Wide Range of Drugs &amp; Cosmetics</p>
             </div>
           </Link>
 
-          <div className="flex-1 hidden md:block">
+          <div className="flex-1 hidden md:block max-w-xl">
             <div className="border border-gray-200 dark:border-white/10 rounded-full px-4 py-2">
               <SearchAutocomplete
                 placeholder="Search medicines, health products..."
@@ -61,14 +62,14 @@ export default function UserLayout() {
             </div>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-6 shrink-0">
+          <nav className="hidden lg:flex items-center gap-5 shrink-0">
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.to === '/'}
                 className={({ isActive }) =>
-                  `text-sm font-medium transition-colors ${
+                  `text-sm font-medium whitespace-nowrap transition-colors ${
                     isActive ? 'text-brand-600' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
                   }`
                 }
@@ -76,9 +77,17 @@ export default function UserLayout() {
                 {link.label}
               </NavLink>
             ))}
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-sm font-medium text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white whitespace-nowrap"
+            >
+              <MapPin size={15} /> Visit Store
+            </a>
           </nav>
 
-          <div className="flex items-center gap-4 ml-auto lg:ml-0">
+          <div className="flex items-center gap-3 lg:gap-4 ml-auto lg:ml-0 shrink-0">
             <button
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
@@ -102,8 +111,12 @@ export default function UserLayout() {
                 </span>
               )}
             </Link>
-            <Link to={user ? '/account' : '/login'} className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+            <Link
+              to={user ? '/account' : '/login'}
+              className="flex items-center gap-1.5 text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+            >
               <User size={20} />
+              {!user && <span className="hidden sm:inline text-sm font-medium whitespace-nowrap">Login/Signup</span>}
             </Link>
             <button className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white lg:hidden">
               <Menu size={20} />
@@ -135,8 +148,16 @@ export default function UserLayout() {
           </div>
           <div>
             <p className="text-white font-medium mb-2">Customer Support</p>
-            <p className="text-sm text-gray-400">182/8 Brookfield Circle, Singena Agrahara, Electronic City, Bangalore - 560100</p>
-            <p className="text-sm text-gray-400">99164 94513 · 84890 36009</p>
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-1.5 text-sm text-gray-400 hover:text-brand-400"
+            >
+              <MapPin size={14} className="mt-0.5 shrink-0" />
+              {SHOP_ADDRESS}
+            </a>
+            <p className="text-sm text-gray-400 mt-2">99164 94513 · 84890 36009</p>
           </div>
         </div>
       </footer>
