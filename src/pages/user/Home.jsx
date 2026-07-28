@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../context/CartContext'
 import { getCategoryIcon } from '../../lib/categoryIcons'
 import { useWishlist } from '../../context/WishlistContext'
+import SearchAutocomplete from '../../components/common/SearchAutocomplete'
 
 const steps = [
   { icon: Package, step: 'Step 01', title: 'Order Placed', desc: 'Instant confirmation & pharmacist review' },
@@ -122,16 +123,13 @@ export default function Home() {
           <p className="text-gray-300 mt-4 max-w-lg">
             Genuine medicines delivered safely to your doorstep — with clinical precision and human care.
           </p>
-          <form onSubmit={(e) => { e.preventDefault(); window.location.href = '/medicines' }} className="flex items-center gap-2 bg-white rounded-full p-1.5 max-w-lg mt-6">
-            <Search size={18} className="text-gray-400 ml-2" />
-            <input
+          <div className="bg-white rounded-full p-1.5 max-w-lg mt-6">
+            <SearchAutocomplete
               placeholder="Search for medicines, health products..."
-              className="flex-1 text-sm text-gray-900 outline-none py-1.5"
+              inputClassName="flex-1 text-sm text-gray-900 outline-none py-1.5 w-full"
+              showButton
             />
-            <button type="submit" className="bg-brand-500 text-white text-sm font-medium px-5 py-2 rounded-full hover:bg-brand-600">
-              Search
-            </button>
-          </form>
+          </div>
           <div className="flex flex-wrap gap-3 mt-6">
             <Link to="/medicines" className="bg-white text-navy-900 px-5 py-2.5 rounded-full text-sm font-medium">
               Shop Now →

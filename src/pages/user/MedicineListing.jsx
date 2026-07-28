@@ -95,10 +95,9 @@ export default function MedicineListing() {
   const [page, setPage] = useState(1)
 
   const activeCategory = searchParams.get('category') || ''
-  const searchTerm = searchParams.get('q') || ''
-  const [searchInput, setSearchInput] = useState(searchTerm)
+  const [searchInput, setSearchInput] = useState(searchParams.get('q') || '')
+  const searchTerm = searchInput
   const [sortBy, setSortBy] = useState('newest')
-
   useEffect(() => {
     async function load() {
       setLoading(true)
@@ -120,6 +119,13 @@ export default function MedicineListing() {
     setPage(1)
   }, [activeCategory, searchTerm, sortBy])
 
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams)
+    if (searchInput) next.set('q', searchInput)
+    else next.delete('q')
+    setSearchParams(next, { replace: true })
+  }, [searchInput])
+
   const filtered = useMemo(() => {
     let list = [...medicines]
     if (activeCategory) list = list.filter((m) => m.category_id === activeCategory)
@@ -137,13 +143,6 @@ export default function MedicineListing() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
-  function handleSearchSubmit(e) {
-    e.preventDefault()
-    const next = new URLSearchParams(searchParams)
-    if (searchInput) next.set('q', searchInput)
-    else next.delete('q')
-    setSearchParams(next)
-  }
 
   function handleCategoryClick(id) {
     const next = new URLSearchParams(searchParams)
@@ -176,7 +175,7 @@ export default function MedicineListing() {
 
       <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6">
         <aside className="space-y-4">
-          <form onSubmit={handleSearchSubmit} className="border border-gray-100 rounded-xl p-3">
+          <div className="border border-gray-100 rounded-xl p-3">
             <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2">
               <Search size={16} className="text-gray-400" />
               <input
@@ -186,7 +185,7 @@ export default function MedicineListing() {
                 className="flex-1 text-sm outline-none"
               />
             </div>
-          </form>
+          </div>
 
           <div className="border border-gray-100 rounded-xl p-4">
             <p className="text-sm font-semibold text-gray-900 mb-3">Categories</p>

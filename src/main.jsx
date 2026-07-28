@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import { WishlistProvider } from './context/WishlistContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
+import { AdminNotificationsProvider } from './context/AdminNotificationsContext.jsx'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -15,7 +16,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <App />
+              <AdminNotificationsProvider>
+                <App />
+              </AdminNotificationsProvider>
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

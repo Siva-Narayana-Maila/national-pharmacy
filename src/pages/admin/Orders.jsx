@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Search, Eye, X, Package, MapPin, Phone, Mail, Download } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { generateOrderBill } from '../../lib/generateOrderBill'
@@ -80,6 +81,7 @@ function OrderDetailModal({ order, onClose, onDownloadBill }) {
 }
 
 export default function Orders() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [orders, setOrders] = useState([])
   const [settings, setSettings] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -99,6 +101,17 @@ export default function Orders() {
   }
 
   useEffect(() => { loadOrders() }, [])
+
+  useEffect(() => {
+    const openOrderId = searchParams.get('open')
+    if (openOrderId && orders.length > 0) {
+      const match = orders.find((o) => o.id === openOrderId)
+      if (match) {
+        setViewingOrder(match)
+        setSearchParams({}, { replace: true })
+      }
+    }
+  }, [orders, searchParams])
 
   function handleDownloadBill(order) {
     generateOrderBill(order, settings)

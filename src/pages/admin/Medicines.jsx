@@ -1,20 +1,42 @@
 import { useEffect, useState } from 'react'
-import { Search, Plus, FolderPlus, Pencil, Trash2, X, Pill, Star } from 'lucide-react'
+import { Search, Plus, FolderPlus, Pencil, Trash2, X, Pill, Star, Upload } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 
 const emptyMedicineForm = {
   id: null, name: '', brand: '', category_id: '', price: '', mrp: '',
-  rx_required: false, is_featured: false, status: 'active', description: '',
+  rx_required: false, is_featured: false, status: 'active', description: '', image_url: '',
 }
 
 function MedicineFormModal({ initial, categories, onClose, onSaved }) {
   const [form, setForm] = useState(initial)
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
     setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
+  }
+
+  async function handleImageUpload(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setUploading(true)
+    setError('')
+    const fileExt = file.name.split('.').pop()
+    const filePath = `medicine-${Date.now()}.${fileExt}`
+
+    const { error: uploadError } = await supabase.storage.from('medicine-images').upload(filePath, file, { upsert: true })
+    if (uploadError) {
+      setError('Image upload failed: ' + uploadError.message)
+      setUploading(false)
+      return
+    }
+
+    const { data } = supabase.storage.from('medicine-images').getPublicUrl(filePath)
+    setForm((prev) => ({ ...prev, image_url: data.publicUrl }))
+    setUploading(false)
   }
 
   async function handleSubmit(e) {
@@ -37,6 +59,7 @@ function MedicineFormModal({ initial, categories, onClose, onSaved }) {
       is_featured: form.is_featured,
       status: form.status,
       description: form.description || null,
+      image_url: form.image_url || null,
     }
 
     const { error: saveError } = form.id
@@ -64,6 +87,24 @@ function MedicineFormModal({ initial, categories, onClose, onSaved }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          <div>
+            <label className="text-sm text-gray-700 font-medium">Photo</label>
+            <div className="mt-1 flex items-center gap-4">
+              <div className="h-20 w-20 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+                {form.image_url ? (
+                  <img src={form.image_url} alt={form.name || 'Medicine'} className="h-full w-full object-cover" />
+                ) : (
+                  <Pill className="text-gray-300" size={28} />
+                )}
+              </div>
+              <label className="flex items-center gap-2 border border-gray-200 rounded-lg px-4 py-2 text-sm font-medium text-gray-700 cursor-pointer hover:bg-gray-50">
+                <Upload size={14} />
+                {uploading ? 'Uploading…' : form.image_url ? 'Change Photo' : 'Upload Photo'}
+                <input type="file" accept="image/png, image/jpeg" onChange={handleImageUpload} className="hidden" />
+              </label>
+            </div>
+          </div>
+
           <div>
             <label className="text-sm text-gray-700 font-medium">Name</label>
             <input
@@ -249,7 +290,7 @@ export default function Medicines() {
     setEditingMedicine({
       id: med.id, name: med.name, brand: med.brand ?? '', category_id: med.category_id ?? '',
       price: med.price, mrp: med.mrp ?? '', rx_required: med.rx_required, is_featured: med.is_featured,
-      status: med.status, description: med.description ?? '',
+      status: med.status, description: med.description ?? '', image_url: med.image_url ?? '',
     })
     setShowMedicineModal(true)
   }

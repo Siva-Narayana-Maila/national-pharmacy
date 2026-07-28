@@ -48,8 +48,8 @@ export default function Dashboard() {
   const [recentOrders, setRecentOrders] = useState([])
 
   useEffect(() => {
-    async function load() {
-      setLoading(true)
+    async function load(isBackground = false) {
+      if (!isBackground) setLoading(true)
 
       const [{ data: orders }, { count: customerCount }, { count: medicineCount }, { data: orderItems }] = await Promise.all([
         supabase.from('orders').select('id, full_name, total, status, created_at').order('created_at', { ascending: false }),
@@ -122,7 +122,10 @@ export default function Dashboard() {
       setRecentOrders(allOrders.slice(0, 5))
       setLoading(false)
     }
+
     load()
+    const interval = setInterval(() => load(true), 30000)
+    return () => clearInterval(interval)
   }, [])
 
   return (

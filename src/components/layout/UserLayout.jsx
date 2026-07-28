@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { Search, Heart, ShoppingCart, User, Menu, Pill, CheckCircle2, Moon, Sun } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
+import SearchAutocomplete from '../common/SearchAutocomplete'
 import { useWishlist } from '../../context/WishlistContext'
 import { useTheme } from '../../context/ThemeContext'
 import { useAuth } from '../../context/AuthContext'
@@ -21,13 +22,7 @@ export default function UserLayout() {
   const { user } = useAuth()
   const { settings } = useStoreSettings()
   const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
-  const [query, setQuery] = useState('')
-  const navigate = useNavigate()
 
-  function handleSearch(e) {
-    e.preventDefault()
-    navigate(`/medicines?q=${encodeURIComponent(query)}`)
-  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-navy-900">
@@ -57,17 +52,14 @@ export default function UserLayout() {
             </div>
           </Link>
 
-          <form onSubmit={handleSearch} className="flex-1 hidden md:flex">
-            <div className="w-full flex items-center gap-2 border border-gray-200 dark:border-white/10 rounded-full px-4 py-2">
-              <Search size={16} className="text-gray-400" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
+          <div className="flex-1 hidden md:block">
+            <div className="border border-gray-200 dark:border-white/10 rounded-full px-4 py-2">
+              <SearchAutocomplete
                 placeholder="Search medicines, health products..."
-                className="flex-1 text-sm outline-none bg-transparent dark:text-white dark:placeholder:text-gray-500"
+                inputClassName="flex-1 text-sm outline-none bg-transparent dark:text-white dark:placeholder:text-gray-500 w-full"
               />
             </div>
-          </form>
+          </div>
 
           <nav className="hidden lg:flex items-center gap-6 shrink-0">
             {navLinks.map((link) => (
