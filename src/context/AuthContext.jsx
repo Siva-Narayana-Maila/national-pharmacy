@@ -28,7 +28,6 @@ export function AuthProvider({ children }) {
     return () => { mounted = false; listener.subscription.unsubscribe() }
   }, [])
 
-  // Login accepts either an email or a phone number as the identifier
   async function signInWithIdentifier({ identifier, password }) {
     const isEmail = identifier.includes('@')
 
@@ -44,9 +43,6 @@ export function AuthProvider({ children }) {
     }
     return supabase.auth.signInWithPassword({ email: resolvedEmail, password })
   }
-
-  // Step 1 of signup: creates the (unconfirmed) auth account and triggers the OTP email
-  // Step 1 of signup: creates the (unconfirmed) auth account and triggers the OTP email
   async function startSignup({ fullName, email, phone, password }) {
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -65,8 +61,6 @@ export function AuthProvider({ children }) {
 
     return { data, error }
   }
-
-  // Step 2 of signup: user enters the 6-digit code from their email
   async function verifySignupOtp({ email, token }) {
     const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' })
     return { data, error }

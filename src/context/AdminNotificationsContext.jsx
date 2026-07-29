@@ -10,8 +10,6 @@ export function AdminNotificationsProvider({ children }) {
 
   useEffect(() => {
     audioRef.current = new Audio('/notification.mp3')
-    // Replace the URL above with your own notification sound file if you have one —
-    // see the note below the code for how to use a local file instead.
   }, [])
 
   useEffect(() => {
@@ -30,8 +28,6 @@ export function AdminNotificationsProvider({ children }) {
           setTimeout(() => setToast(null), 4000)
 
           audioRef.current?.play().catch(() => {
-            // Browsers block autoplay until the user has interacted with the page at least
-            // once — this catch just prevents a console error on the very first load.
           })
         }
       )

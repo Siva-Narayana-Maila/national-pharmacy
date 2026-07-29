@@ -6,6 +6,7 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import { useStoreSettings } from '../../hooks/useStoreSettings'
 import { useAdminNotifications } from '../../context/AdminNotificationsContext'
+import NewOrderReviewModal from '../admin/NewOrderReviewModal'
 
 const navItems = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -24,6 +25,7 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const { notifications, unreadCount, toast, markAllRead, clearAll } = useAdminNotifications()
   const [showNotifications, setShowNotifications] = useState(false)
+  const [reviewOrderId, setReviewOrderId] = useState(null)
 
   async function handleLogout() {
     await signOut()
@@ -35,7 +37,7 @@ export default function AdminLayout() {
       {toast && (
         <button
           key={toast.id}
-          onClick={() => navigate(`/admin/orders?open=${toast.orderId}`)}
+          onClick={() => setReviewOrderId(toast.orderId)}
           className="fixed top-4 right-4 z-50 bg-navy-900 text-white text-base font-medium px-5 py-4 rounded-xl shadow-xl flex items-center gap-3 hover:bg-navy-800 transition-colors"
         >
           <span className="h-9 w-9 rounded-full bg-brand-500/20 flex items-center justify-center shrink-0">
@@ -134,7 +136,7 @@ export default function AdminLayout() {
                       key={n.id}
                       onClick={() => {
                         setShowNotifications(false)
-                        navigate(`/admin/orders?open=${n.id}`)
+                        setReviewOrderId(n.id)
                       }}
                       className="w-full text-left px-5 py-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors"
                     >
@@ -155,6 +157,9 @@ export default function AdminLayout() {
 
         <Outlet />
       </div>
+      {reviewOrderId && (
+        <NewOrderReviewModal orderId={reviewOrderId} onClose={() => setReviewOrderId(null)} />
+      )}
     </div>
   )
 }

@@ -23,7 +23,6 @@ export async function generateOrderBill(order, settings) {
       const imgData = await toDataUrl(settings.logo_url)
       doc.addImage(imgData, 'PNG', margin, y, 55, 55)
     } catch {
-      // logo failed to load — continue without it rather than blocking the bill
     }
   }
 

@@ -6,6 +6,11 @@ import { useCart } from '../../context/CartContext'
 import { getCategoryIcon } from '../../lib/categoryIcons'
 import { useWishlist } from '../../context/WishlistContext'
 import SearchAutocomplete from '../../components/common/SearchAutocomplete'
+import HeroSlideshow from '../../components/common/HeroSlideshow'
+import heroImage1 from '../../assets/hero/hero-1.jpg'
+import heroImage2 from '../../assets/hero/hero-2.jpg'
+
+const HERO_IMAGES = [heroImage1, heroImage2]
 
 const steps = [
   { icon: Package, step: 'Step 01', title: 'Order Placed', desc: 'Instant confirmation & pharmacist review' },
@@ -111,9 +116,9 @@ export default function Home() {
 
   return (
     <div>
-      <section className="relative bg-gradient-to-br from-navy-900 via-navy-800 to-brand-900 text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.15),transparent_60%)]" />
-        <div className="relative max-w-7xl mx-auto px-4 py-16 sm:py-24">
+      <section className="relative text-white overflow-hidden">
+        <HeroSlideshow images={HERO_IMAGES} />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 py-16 sm:py-24">
           <span className="inline-block text-xs font-medium bg-brand-500/20 text-brand-300 px-3 py-1 rounded-full mb-4">
             Licensed &amp; Verified Pharmacy
           </span>

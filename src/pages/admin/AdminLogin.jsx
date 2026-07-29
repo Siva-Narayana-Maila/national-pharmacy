@@ -44,7 +44,6 @@ export default function AdminLogin() {
       return
     }
 
-    // Credentials are valid — sign back out so no session exists until OTP is verified
     await supabase.auth.signOut()
 
     const { error: otpError } = await supabase.auth.signInWithOtp({

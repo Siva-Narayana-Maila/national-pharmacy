@@ -60,8 +60,6 @@ export default function Checkout() {
 
     setSubmitting(true)
     try {
-      // Look up current prices server-side — never shown to the customer, just used to
-      // build an accurate order record for admin reports/orders.
       const ids = items.map((i) => i.id)
       const { data: meds, error: medsError } = await supabase
         .from('medicines')
