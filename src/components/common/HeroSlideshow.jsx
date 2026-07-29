@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export default function HeroSlideshow({ images, intervalMs = 5000 }) {
+export default function HeroSlideshow({ images, intervalMs = 3000 }) {
   const [index, setIndex] = useState(0)
 
   useEffect(() => {

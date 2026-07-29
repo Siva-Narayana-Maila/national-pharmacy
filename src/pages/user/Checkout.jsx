@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import { calculateDiscount } from '../../lib/pricing'
 
-const DELIVERY_FEE = 49
+const DELIVERY_FEE = 0
 const FREE_DELIVERY_THRESHOLD = 499
 
 export default function Checkout() {
@@ -82,7 +82,7 @@ export default function Checkout() {
       const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0)
       const { amount: discountAmount } = calculateDiscount(subtotal)
       const discountedSubtotal = subtotal - discountAmount
-      const deliveryFee = discountedSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+      const deliveryFee = DELIVERY_FEE
       const total = discountedSubtotal + deliveryFee
 
       const { data: order, error: orderError } = await supabase
@@ -189,7 +189,7 @@ export default function Checkout() {
             const rawSubtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
             const { rate, amount: discountAmount } = calculateDiscount(rawSubtotal)
             const discountedSubtotal = rawSubtotal - discountAmount
-            const deliveryFee = discountedSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+            const deliveryFee = DELIVERY_FEE
             const total = discountedSubtotal + deliveryFee
 
             return (

@@ -53,6 +53,9 @@ export default function ResetPassword() {
         <h1 className="text-xl font-semibold text-gray-900">Reset your password</h1>
         <p className="text-sm text-gray-500 mt-1">
           Enter the code sent to <span className="font-medium text-gray-700">{email}</span> and choose a new password.
+          <br></br>
+          <br></br>
+          <light>Please check your spam folder if you don't see the code.</light>
         </p>
       </div>
 

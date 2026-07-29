@@ -4,7 +4,7 @@ import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
 import { calculateDiscount } from '../../lib/pricing'
 
-const DELIVERY_FEE = 49
+const DELIVERY_FEE = 0
 const FREE_DELIVERY_THRESHOLD = 499
 
 export default function Cart() {
@@ -40,9 +40,9 @@ export default function Cart() {
 
   const { rate: discountRate, amount: discountAmount } = calculateDiscount(subtotal)
   const discountedSubtotal = subtotal - discountAmount
-  const deliveryFee = discountedSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+  const deliveryFee = DELIVERY_FEE
   const total = discountedSubtotal + deliveryFee
-  const remainingForFree = FREE_DELIVERY_THRESHOLD - discountedSubtotal
+
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
@@ -131,11 +131,6 @@ export default function Cart() {
             <span>₹{total}</span>
           </div>
 
-          {remainingForFree > 0 && (
-            <p className="text-xs text-brand-600 bg-brand-50 rounded-lg px-3 py-2 mt-4">
-              Add ₹{remainingForFree} more for free delivery.
-            </p>
-          )}
 
           <button
             onClick={handleCheckoutClick}

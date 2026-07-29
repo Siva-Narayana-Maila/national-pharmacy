@@ -89,8 +89,8 @@ export default function Orders() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [viewingOrder, setViewingOrder] = useState(null)
 
-  async function loadOrders() {
-    setLoading(true)
+  async function loadOrders(isBackground = false) {
+    if (!isBackground) setLoading(true)
     const [{ data, error }, { data: settingsData }] = await Promise.all([
       supabase.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }),
       supabase.from('store_settings').select('*').eq('id', 1).single(),
@@ -100,7 +100,11 @@ export default function Orders() {
     setLoading(false)
   }
 
-  useEffect(() => { loadOrders() }, [])
+  useEffect(() => {
+    loadOrders()
+    const interval = setInterval(() => loadOrders(true), 30000)
+    return () => clearInterval(interval)
+  }, [])
 
   useEffect(() => {
     const openOrderId = searchParams.get('open')
@@ -112,6 +116,12 @@ export default function Orders() {
       }
     }
   }, [orders, searchParams])
+
+  useEffect(() => {
+    if (!viewingOrder) return
+    const updated = orders.find((o) => o.id === viewingOrder.id)
+    if (updated && updated !== viewingOrder) setViewingOrder(updated)
+  }, [orders])
 
   function handleDownloadBill(order) {
     generateOrderBill(order, settings)
