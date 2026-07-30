@@ -3,7 +3,7 @@ import { Search, Plus, FolderPlus, Pencil, Trash2, X, Pill, Star, Upload } from 
 import { supabase } from '../../lib/supabaseClient'
 
 const emptyMedicineForm = {
-  id: null, name: '', brand: '', category_id: '', price: '', mrp: '',
+  id: null, name: '', brand: '', category_id: '', price: '', mrp: '', discount_percent: '',
   rx_required: false, is_featured: false, status: 'active', description: '', image_url: '',
 }
 
@@ -12,6 +12,8 @@ function MedicineFormModal({ initial, categories, onClose, onSaved }) {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
+
+  const selectedCategoryIsMedicine = categories.find((c) => c.id === form.category_id)?.is_medicine ?? true
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target
@@ -55,6 +57,7 @@ function MedicineFormModal({ initial, categories, onClose, onSaved }) {
       category_id: form.category_id,
       price: Number(form.price),
       mrp: form.mrp ? Number(form.mrp) : null,
+      discount_percent: form.discount_percent ? Number(form.discount_percent) : 0,
       rx_required: form.rx_required,
       is_featured: form.is_featured,
       status: form.status,
@@ -152,6 +155,21 @@ function MedicineFormModal({ initial, categories, onClose, onSaved }) {
             </div>
           </div>
 
+          {selectedCategoryIsMedicine && (
+            <div>
+              <label className="text-sm text-gray-700 font-medium">Product Discount (%, optional)</label>
+              <input
+                name="discount_percent" type="number" step="0.01" min="0" max="100"
+                value={form.discount_percent} onChange={handleChange}
+                placeholder="e.g. 10"
+                className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-brand-400"
+              />
+              <p className="text-xs text-gray-400 mt-1">
+                Applied automatically at checkout. If the order also qualifies for a bigger order-level discount, only the difference is added — this product's discount is never reduced below what you set here.
+              </p>
+            </div>
+          )}
+
           <div>
             <label className="text-sm text-gray-700 font-medium">Description</label>
             <textarea
@@ -206,6 +224,7 @@ function MedicineFormModal({ initial, categories, onClose, onSaved }) {
 
 function CategoryModal({ onClose, onSaved }) {
   const [name, setName] = useState('')
+  const [categoryType, setCategoryType] = useState('medical')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -214,7 +233,11 @@ function CategoryModal({ onClose, onSaved }) {
     if (!name.trim()) return
     setSaving(true)
     setError('')
-    const { error: saveError } = await supabase.from('categories').insert({ name: name.trim(), status: 'active' })
+    const { error: saveError } = await supabase.from('categories').insert({
+      name: name.trim(),
+      status: 'active',
+      is_medicine: categoryType === 'medical',
+    })
     setSaving(false)
     if (saveError) {
       setError(saveError.message)
@@ -239,6 +262,38 @@ function CategoryModal({ onClose, onSaved }) {
               placeholder="e.g. Skin Care"
             />
           </div>
+
+          <div>
+            <label className="text-sm text-gray-700 font-medium">Category Type</label>
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setCategoryType('medical')}
+                className={`text-sm font-medium py-2.5 rounded-lg border ${
+                  categoryType === 'medical'
+                    ? 'bg-brand-500 text-white border-brand-500'
+                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                Medical Category
+              </button>
+              <button
+                type="button"
+                onClick={() => setCategoryType('non-medical')}
+                className={`text-sm font-medium py-2.5 rounded-lg border ${
+                  categoryType === 'non-medical'
+                    ? 'bg-brand-500 text-white border-brand-500'
+                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                Non-Medical Category
+              </button>
+            </div>
+            <p className="text-xs text-gray-400 mt-1">
+              Medical categories are eligible for the order-level tablet discount; non-medical categories (e.g. skin care, cosmetics) are not.
+            </p>
+          </div>
+
           {error && <p className="text-sm text-red-500">{error}</p>}
           <div className="flex gap-3">
             <button type="button" onClick={onClose} className="flex-1 border border-gray-200 text-gray-700 text-sm font-medium py-2.5 rounded-full hover:bg-gray-50">
@@ -266,8 +321,8 @@ export default function Medicines() {
   async function loadData() {
     setLoading(true)
     const [{ data: meds }, { data: cats }] = await Promise.all([
-      supabase.from('medicines').select('*, categories(name)').order('created_at', { ascending: false }),
-      supabase.from('categories').select('id, name').eq('status', 'active').order('name'),
+      supabase.from('medicines').select('*, categories(name, is_medicine)').order('created_at', { ascending: false }),
+      supabase.from('categories').select('id, name, is_medicine').eq('status', 'active').order('name'),
     ])
     setMedicines(meds ?? [])
     setCategories(cats ?? [])
@@ -289,7 +344,8 @@ export default function Medicines() {
   function openEditMedicine(med) {
     setEditingMedicine({
       id: med.id, name: med.name, brand: med.brand ?? '', category_id: med.category_id ?? '',
-      price: med.price, mrp: med.mrp ?? '', rx_required: med.rx_required, is_featured: med.is_featured,
+      price: med.price, mrp: med.mrp ?? '', discount_percent: med.discount_percent || '',
+      rx_required: med.rx_required, is_featured: med.is_featured,
       status: med.status, description: med.description ?? '', image_url: med.image_url ?? '',
     })
     setShowMedicineModal(true)
@@ -374,7 +430,12 @@ export default function Medicines() {
                     </div>
                   </td>
                   <td className="px-5 py-3 text-gray-600">{med.categories?.name ?? '—'}</td>
-                  <td className="px-5 py-3 text-gray-900 font-medium">₹{med.price}</td>
+                  <td className="px-5 py-3 text-gray-900 font-medium">
+                    ₹{med.price}
+                    {med.discount_percent > 0 && (
+                      <span className="ml-1.5 text-xs text-brand-600 font-medium">({med.discount_percent}% off)</span>
+                    )}
+                  </td>
                   <td className="px-5 py-3">
                     <button onClick={() => toggleFeatured(med)} aria-label="Toggle featured">
                       <Star

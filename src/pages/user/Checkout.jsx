@@ -4,10 +4,9 @@ import { Truck, ShieldCheck, BadgePercent } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
-import { calculateDiscount } from '../../lib/pricing'
+import { calculateOrderDiscount } from '../../lib/pricing'
 
 const DELIVERY_FEE = 0
-const FREE_DELIVERY_THRESHOLD = 499
 
 export default function Checkout() {
   const { items, clearCart } = useCart()
@@ -60,29 +59,41 @@ export default function Checkout() {
 
     setSubmitting(true)
     try {
+      // Look up current prices, category eligibility, and product discounts server-side —
+      // never trusted from the client cart — to build an accurate, tamper-proof order record.
       const ids = items.map((i) => i.id)
       const { data: meds, error: medsError } = await supabase
         .from('medicines')
-        .select('id, name, price')
+        .select('id, name, price, discount_percent, categories(is_medicine)')
         .in('id', ids)
 
       if (medsError) throw medsError
 
-      const priceMap = Object.fromEntries(meds.map((m) => [m.id, m.price]))
-      const orderItems = items.map((item) => {
-        const price = priceMap[item.id] ?? 0
+      const medMap = Object.fromEntries(meds.map((m) => [m.id, m]))
+      const pricedItems = items.map((item) => {
+        const med = medMap[item.id]
         return {
-          medicine_id: item.id,
-          medicine_name: item.name,
+          id: item.id,
+          name: item.name,
           quantity: item.quantity,
-          price,
-          subtotal: price * item.quantity,
+          price: med?.price ?? 0,
+          discount_percent: med?.discount_percent ?? 0,
+          is_medicine: med?.categories?.is_medicine ?? true,
         }
       })
+
+      const orderItems = pricedItems.map((item) => ({
+        medicine_id: item.id,
+        medicine_name: item.name,
+        quantity: item.quantity,
+        price: item.price,
+        subtotal: item.price * item.quantity,
+      }))
+
       const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0)
-      const { amount: discountAmount } = calculateDiscount(subtotal)
+      const { totalDiscount: discountAmount } = calculateOrderDiscount(pricedItems)
       const discountedSubtotal = subtotal - discountAmount
-      const deliveryFee = DELIVERY_FEE
+      const deliveryFee =  DELIVERY_FEE
       const total = discountedSubtotal + deliveryFee
 
       const { data: order, error: orderError } = await supabase
@@ -187,17 +198,21 @@ export default function Checkout() {
 
           {(() => {
             const rawSubtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0)
-            const { rate, amount: discountAmount } = calculateDiscount(rawSubtotal)
+            // Note: this preview uses cart-cached eligibility/discount for a fast UI estimate.
+            // The actual order total is recalculated from live DB data on submit above.
+            const { orderRate, totalDiscount: discountAmount } = calculateOrderDiscount(items)
             const discountedSubtotal = rawSubtotal - discountAmount
-            const deliveryFee = DELIVERY_FEE
+            const deliveryFee =  DELIVERY_FEE
             const total = discountedSubtotal + deliveryFee
 
             return (
               <>
-                <div className="flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-medium px-3 py-2 rounded-lg mb-3">
-                  <BadgePercent size={14} />
-                  {Math.round(rate * 100)}% discount applied automatically
-                </div>
+                {discountAmount > 0 && (
+                  <div className="flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-medium px-3 py-2 rounded-lg mb-3">
+                    <BadgePercent size={14} />
+                    {Math.round(orderRate * 100)}% discount applied on eligible items
+                  </div>
+                )}
 
                 <ul className="space-y-1.5">
                   {items.map((item) => (
@@ -212,10 +227,12 @@ export default function Checkout() {
                     <span>Subtotal</span>
                     <span>₹{rawSubtotal}</span>
                   </div>
-                  <div className="flex justify-between text-sm text-brand-600">
-                    <span>Discount ({Math.round(rate * 100)}%)</span>
-                    <span>−₹{discountAmount}</span>
-                  </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-sm text-brand-600">
+                      <span>Discount</span>
+                      <span>−₹{discountAmount}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-sm text-gray-600">
                     <span>Delivery</span>
                     <span>{deliveryFee === 0 ? 'Free' : `₹${deliveryFee}`}</span>

@@ -31,7 +31,7 @@ export default function ForgotPassword() {
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="text-center mb-8">
         <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
-          <Pill size={22} />
+          <img src={settings.logo_url} alt={pharmacyName} className="h-10 w-auto max-w-[140px] object-contain" />
         </span>
         <h1 className="text-xl font-semibold text-gray-900">Forgot your password?</h1>
         <p className="text-sm text-gray-500 mt-1">Enter your email and we'll send you a reset code.</p>

@@ -22,7 +22,7 @@ export default function MedicineDetail() {
       setLoading(true)
       const { data, error } = await supabase
         .from('medicines')
-        .select('*, categories(id, name)')
+        .select('*, categories(id, name, is_medicine)')
         .eq('id', id)
         .eq('status', 'active')
         .single()
@@ -39,7 +39,7 @@ export default function MedicineDetail() {
   }, [id])
 
   function handleAddToCart() {
-    addItem(medicine, qty)
+    addItem({ ...medicine, is_medicine: medicine.categories?.is_medicine ?? true }, qty)
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }

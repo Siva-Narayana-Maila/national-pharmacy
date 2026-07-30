@@ -41,11 +41,11 @@ export default function UserLayout() {
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3 lg:gap-6">
           <Link to="/" className="flex items-center gap-2 shrink-0">
             {settings?.logo_url ? (
-              <img src={settings.logo_url} alt={pharmacyName} className="h-9 w-9 rounded-lg object-cover" />
+              <img src={settings.logo_url} alt={pharmacyName} className="h-10 w-auto max-w-[140px] object-contain" />
             ) : (
-              <span className="h-9 w-9 rounded-lg bg-brand-500 flex items-center justify-center text-white">
-                <Pill size={18} />
-              </span>
+              <div className="h-10 w-auto max-w-[140px] rounded-lg bg-brand-500 flex items-center justify-center text-white">
+                <span><img src="/favicon.png" alt={pharmacyName} className="h-10 w-auto max-w-[140px] object-contain" /></span>
+              </div>
             )}
             <div className="leading-tight hidden sm:block">
               <p className="font-semibold text-gray-900 dark:text-white">{pharmacyName}</p>

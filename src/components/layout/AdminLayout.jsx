@@ -50,10 +50,10 @@ export default function AdminLayout() {
       <aside className="w-64 shrink-0 bg-white border-r border-gray-100 flex flex-col">
         <div className="flex items-center gap-3 px-5 py-5 border-b border-gray-100">
           {settings?.logo_url ? (
-            <img src={settings.logo_url} alt={pharmacyName} className="h-10 w-10 rounded-xl object-cover" />
+            <img src={settings.logo_url} alt={pharmacyName} className="h-10 w-auto max-w-[140px] object-contain" />
           ) : (
             <span className="h-10 w-10 rounded-xl bg-brand-500 flex items-center justify-center text-white">
-              <Plus size={20} strokeWidth={3} />
+              <span><img src="/favicon.png" alt={pharmacyName} className="h-10 w-auto max-w-[140px] object-contain" /></span>
             </span>
           )}
           <div>

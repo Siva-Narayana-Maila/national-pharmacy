@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, Trash2, Pill, ShoppingBag, BadgePercent } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
-import { calculateDiscount } from '../../lib/pricing'
+import { calculateOrderDiscount } from '../../lib/pricing'
 
 const DELIVERY_FEE = 0
 const FREE_DELIVERY_THRESHOLD = 499
@@ -38,11 +38,10 @@ export default function Cart() {
     )
   }
 
-  const { rate: discountRate, amount: discountAmount } = calculateDiscount(subtotal)
-  const discountedSubtotal = subtotal - discountAmount
-  const deliveryFee = DELIVERY_FEE
+  const { orderRate, totalDiscount, perItem } = calculateOrderDiscount(items)
+  const discountedSubtotal = subtotal - totalDiscount
+  const deliveryFee =  DELIVERY_FEE
   const total = discountedSubtotal + deliveryFee
-
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
@@ -53,50 +52,61 @@ export default function Cart() {
       <div className="grid lg:grid-cols-[1fr_320px] gap-8">
         <div>
           <div className="space-y-3">
-            {items.map((item) => (
-              <div key={item.id} className="flex items-center gap-4 border border-gray-100 rounded-xl p-3">
-                <Link to={`/medicines/${item.id}`} className="h-16 w-16 shrink-0 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden">
-                  {item.image_url ? (
-                    <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
-                  ) : (
-                    <Pill className="text-gray-300" size={24} />
-                  )}
-                </Link>
-
-                <div className="flex-1 min-w-0">
-                  <Link to={`/medicines/${item.id}`} className="text-sm font-medium text-gray-900 line-clamp-2">
-                    {item.name}
+            {items.map((item) => {
+              const lineInfo = perItem.find((p) => p.id === item.id)
+              const hasDiscount = lineInfo && lineInfo.effectiveRate > 0
+              return (
+                <div key={item.id} className="flex items-center gap-4 border border-gray-100 rounded-xl p-3">
+                  <Link to={`/medicines/${item.id}`} className="h-16 w-16 shrink-0 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden">
+                    {item.image_url ? (
+                      <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <Pill className="text-gray-300" size={24} />
+                    )}
                   </Link>
-                  <p className="text-sm text-gray-900 font-semibold mt-1">₹{item.price}</p>
-                </div>
 
-                <div className="flex items-center gap-2 border border-gray-200 rounded-full px-1 py-1 shrink-0">
+                  <div className="flex-1 min-w-0">
+                    <Link to={`/medicines/${item.id}`} className="text-sm font-medium text-gray-900 line-clamp-2">
+                      {item.name}
+                    </Link>
+                    <p className="text-sm text-gray-900 font-semibold mt-1">
+                      ₹{item.price}
+                      {hasDiscount && (
+                        <span className="text-xs text-brand-600 font-medium ml-2">
+                          {Math.round(lineInfo.effectiveRate * 100)}% off
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 border border-gray-200 rounded-full px-1 py-1 shrink-0">
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-gray-50 text-gray-600"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span className="w-6 text-center text-sm font-medium">{item.quantity}</span>
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-gray-50 text-gray-600"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+
                   <button
-                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                    className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-gray-50 text-gray-600"
-                    aria-label="Decrease quantity"
+                    onClick={() => removeItem(item.id)}
+                    className="text-gray-400 hover:text-red-500 shrink-0"
+                    aria-label={`Remove ${item.name}`}
                   >
-                    <Minus size={14} />
-                  </button>
-                  <span className="w-6 text-center text-sm font-medium">{item.quantity}</span>
-                  <button
-                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                    className="h-7 w-7 flex items-center justify-center rounded-full hover:bg-gray-50 text-gray-600"
-                    aria-label="Increase quantity"
-                  >
-                    <Plus size={14} />
+                    <Trash2 size={18} />
                   </button>
                 </div>
-
-                <button
-                  onClick={() => removeItem(item.id)}
-                  className="text-gray-400 hover:text-red-500 shrink-0"
-                  aria-label={`Remove ${item.name}`}
-                >
-                  <Trash2 size={18} />
-                </button>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           <button onClick={clearCart} className="text-sm text-red-500 hover:text-red-600 mt-4">
@@ -107,20 +117,24 @@ export default function Cart() {
         <div className="border border-gray-100 rounded-xl p-5 h-fit">
           <h2 className="text-sm font-semibold text-gray-900 mb-4">Order Summary</h2>
 
-          <div className="flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-medium px-3 py-2 rounded-lg mb-4">
-            <BadgePercent size={14} />
-            {Math.round(discountRate * 100)}% discount applied automatically
-          </div>
+          {totalDiscount > 0 && (
+            <div className="flex items-center gap-2 bg-brand-50 text-brand-700 text-xs font-medium px-3 py-2 rounded-lg mb-4">
+              <BadgePercent size={14} />
+              {Math.round(orderRate * 100)}% discount applied on eligible items
+            </div>
+          )}
 
           <div className="space-y-2 text-sm">
             <div className="flex justify-between text-gray-600">
               <span>Subtotal</span>
               <span>₹{subtotal}</span>
             </div>
-            <div className="flex justify-between text-brand-600">
-              <span>Discount ({Math.round(discountRate * 100)}%)</span>
-              <span>−₹{discountAmount}</span>
-            </div>
+            {totalDiscount > 0 && (
+              <div className="flex justify-between text-brand-600">
+                <span>Discount</span>
+                <span>−₹{totalDiscount}</span>
+              </div>
+            )}
             <div className="flex justify-between text-gray-600">
               <span>Delivery</span>
               <span>{deliveryFee === 0 ? 'Free' : `₹${deliveryFee}`}</span>
@@ -130,7 +144,6 @@ export default function Cart() {
             <span>Total</span>
             <span>₹{total}</span>
           </div>
-
 
           <button
             onClick={handleCheckoutClick}

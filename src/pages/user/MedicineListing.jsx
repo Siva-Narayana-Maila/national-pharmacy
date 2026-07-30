@@ -15,7 +15,7 @@ function MedicineCard({ medicine }) {
   function handleAddToCart(e) {
     e.preventDefault()
     e.stopPropagation()
-    addItem(medicine)
+    addItem({ ...medicine, is_medicine: medicine.categories?.is_medicine ?? true })
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
@@ -105,7 +105,7 @@ export default function MedicineListing() {
         supabase.from('categories').select('id, name').eq('status', 'active').order('name'),
         supabase
           .from('medicines')
-          .select('id, name, brand, image_url, price, mrp, rx_required, category_id, categories(name)')
+          .select('id, name, brand, image_url, price, mrp, discount_percent, rx_required, category_id, categories(name, is_medicine)')
           .eq('status', 'active'),
       ])
       setCategories(cats ?? [])

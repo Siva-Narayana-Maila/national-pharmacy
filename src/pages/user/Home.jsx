@@ -28,7 +28,7 @@ function MedicineCard({ medicine }) {
   function handleAddToCart(e) {
     e.preventDefault()
     e.stopPropagation()
-    addItem(medicine)
+    addItem({ ...medicine, is_medicine: medicine.categories?.is_medicine ?? true })
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
@@ -101,7 +101,7 @@ export default function Home() {
         supabase.from('categories').select('id, name').eq('status', 'active').order('name'),
         supabase
           .from('medicines')
-          .select('id, name, brand, image_url, price, mrp')
+          .select('id, name, brand, image_url, price, mrp, discount_percent, categories(is_medicine)')
           .eq('status', 'active')
           .eq('is_featured', true)
           .order('created_at', { ascending: false })
@@ -148,7 +148,7 @@ export default function Home() {
 
       <section className="border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap gap-6 text-sm text-gray-500">
-          <span className="flex items-center gap-2"><Truck size={16} /> Free delivery over ₹499</span>
+          <span className="flex items-center gap-2"><Truck size={16} /> Free delivery </span>
           <span className="flex items-center gap-2"><ShieldCheck size={16} /> 100% genuine</span>
           <span className="flex items-center gap-2"><Clock size={16} /> 24×7 availability</span>
         </div>

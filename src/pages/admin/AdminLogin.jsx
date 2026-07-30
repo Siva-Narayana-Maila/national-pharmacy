@@ -9,9 +9,9 @@ export default function AdminLogin() {
   const navigate = useNavigate()
   const { refreshProfile } = useAuth()
   const { settings } = useStoreSettings()
-  const pharmacyName = settings?.pharmacy_name || 'National Pharma'
+  const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
 
-  const [step, setStep] = useState('credentials') // 'credentials' | 'otp'
+  const [step, setStep] = useState('credentials')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [otp, setOtp] = useState('')
@@ -130,12 +130,12 @@ export default function AdminLogin() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           {settings?.logo_url ? (
-            <img src={settings.logo_url} alt={pharmacyName} className="h-12 w-12 rounded-xl object-cover mx-auto mb-3" />
-          ) : (
-            <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
-              <Plus size={24} strokeWidth={3} />
-            </span>
-          )}
+          <img src={settings.logo_url} alt={pharmacyName} className="h-10 w-auto rounded-xl object-contain mx-auto mb-3" />
+        ) : (
+          <span className="h-10 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
+            <img src="/favicon.png" alt={pharmacyName} className="h-10 w-auto rounded-xl object-cover mx-auto mb-3" />
+          </span>
+        )}
           <h1 className="text-lg font-bold text-gray-900">{pharmacyName}</h1>
           <p className="text-xs text-gray-400 uppercase tracking-wide">Admin Panel</p>
         </div>

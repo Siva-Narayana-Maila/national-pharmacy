@@ -22,8 +22,7 @@ export function CartProvider({ children }) {
     setToast({ id: Date.now(), message })
     toastTimer.current = setTimeout(() => setToast(null), 1000)
   }
-
-  function addItem(medicine, qty = 1) {
+function addItem(medicine, qty = 1) {
     setItems((prev) => {
       const existing = prev.find((i) => i.id === medicine.id)
       if (existing) {
@@ -35,6 +34,8 @@ export function CartProvider({ children }) {
         image_url: medicine.image_url,
         price: medicine.price ?? 0,
         mrp: medicine.mrp ?? null,
+        is_medicine: medicine.is_medicine ?? true,
+        discount_percent: medicine.discount_percent ?? 0,
         quantity: qty,
       }]
     })
