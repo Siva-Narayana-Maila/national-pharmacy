@@ -2,9 +2,12 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Pill, Mail } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useStoreSettings } from '../../hooks/useStoreSettings'
 
 export default function ForgotPassword() {
   const { requestPasswordReset } = useAuth()
+  const { settings } = useStoreSettings()
+  const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
   const navigate = useNavigate()
 
   const [email, setEmail] = useState('')
@@ -30,9 +33,13 @@ export default function ForgotPassword() {
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="text-center mb-8">
-        <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
-          <img src={settings.logo_url} alt={pharmacyName} className="h-10 w-auto max-w-[140px] object-contain" />
-        </span>
+        {settings?.logo_url ? (
+          <img src={settings.logo_url} alt={pharmacyName} className="h-14 w-auto max-w-[180px] object-contain mx-auto mb-3" />
+        ) : (
+          <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
+            <Pill size={22} />
+          </span>
+        )}
         <h1 className="text-xl font-semibold text-gray-900">Forgot your password?</h1>
         <p className="text-sm text-gray-500 mt-1">Enter your email and we'll send you a reset code.</p>
       </div>
@@ -44,7 +51,7 @@ export default function ForgotPassword() {
             <Mail size={16} className="text-gray-400" />
             <input
               type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
-              placeholder="Enter your email"
+              placeholder="you@example.com"
               className="flex-1 text-sm outline-none"
             />
           </div>
