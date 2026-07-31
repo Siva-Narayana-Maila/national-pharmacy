@@ -119,3 +119,15 @@ body {
 .dark .shadow-xl {
   --tw-shadow-color: rgba(0, 0, 0, 0.5);
 }
+.dark .bg-brand-50 {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.dark .border-brand-300 {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.dark .text-brand-700,
+.dark .text-brand-600 {
+  color: #4ade80;
+}

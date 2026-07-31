@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { Heart, ShoppingCart, User, Menu, Pill, CheckCircle2, Moon, Sun, MapPin } from 'lucide-react'
+import { Heart, ShoppingCart, User, Pill, CheckCircle2, Moon, Sun, MapPin, Home } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { useTheme } from '../../context/ThemeContext'
@@ -62,6 +62,14 @@ export default function UserLayout() {
             </div>
           </div>
 
+          <Link
+            to="/"
+            aria-label="Home"
+            className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white shrink-0"
+          >
+            <Home size={20} />
+          </Link>
+
           <nav className="hidden lg:flex items-center gap-5 shrink-0">
             {navLinks.map((link) => (
               <NavLink
@@ -118,9 +126,6 @@ export default function UserLayout() {
               <User size={20} />
               {!user && <span className="hidden sm:inline text-sm font-medium whitespace-nowrap">Login/Signup</span>}
             </Link>
-            <button className="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white lg:hidden">
-              <Menu size={20} />
-            </button>
           </div>
         </div>
       </header>
