@@ -36,8 +36,8 @@ export default function ForgotPassword() {
         {settings?.logo_url ? (
           <img src={settings.logo_url} alt={pharmacyName} className="h-14 w-auto max-w-[180px] object-contain mx-auto mb-3" />
         ) : (
-          <span className="inline-flex h-12 w-12 rounded-xl bg-brand-500 items-center justify-center text-white mb-3">
-            <Pill size={22} />
+          <span className="text-center mb-8">
+            <img src="/favicon.png" alt={pharmacyName} className="h-14 w-auto max-w-[180px] object-contain mx-auto mb-3" />
           </span>
         )}
         <h1 className="text-xl font-semibold text-gray-900">Forgot your password?</h1>
