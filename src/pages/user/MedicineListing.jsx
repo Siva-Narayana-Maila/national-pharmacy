@@ -4,6 +4,7 @@ import { Search, Pill, ShoppingCart, Check, AlertTriangle, ChevronLeft, ChevronR
 import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../context/CartContext'
 import { useWishlist } from '../../context/WishlistContext'
+import SEO from '../../components/common/SEO'
 
 const PAGE_SIZE = 8
 function MedicineCard({ medicine }) {
@@ -32,6 +33,11 @@ function MedicineCard({ medicine }) {
 
   return (
     <div className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow relative">
+      <SEO
+      title="All Medicines"
+      description="Browse tablets, syrups, vitamins, baby care, and more at National Pharma. Genuine medicines with fast home delivery in Electronic City, Bangalore."
+      path="/medicines"
+      />
       <Link to={`/medicines/${medicine.id}`}>
         <div className="aspect-square bg-gray-50 flex items-center justify-center relative">
           <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">

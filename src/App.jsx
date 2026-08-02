@@ -16,6 +16,8 @@ import ForgotPassword from './pages/user/ForgotPassword'
 import ResetPassword from './pages/user/ResetPassword'
 import Account from './pages/user/Account'
 import Wishlist from './pages/user/Wishlist'
+import About from './pages/user/About'
+import Contact from './pages/user/Contact'
 
 import AdminLogin from './pages/admin/AdminLogin'
 import Dashboard from './pages/admin/Dashboard'
@@ -29,9 +31,29 @@ import Reports from './pages/admin/Reports'
 import Settings from './pages/admin/Settings'
 import ExportSales from './pages/admin/ExportSales'
 
+const localBusinessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Pharmacy',
+  name: 'National Pharma',
+  image: 'https://nationalpharma360.com/favicon.png',
+  '@id': 'https://nationalpharma360.com',
+  url: 'https://nationalpharma360.com',
+  telephone: '+91-9916494513',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '182/8 Brookfield Circle, Singena Agrahara',
+    addressLocality: 'Electronic City, Bangalore',
+    postalCode: '560100',
+    addressCountry: 'IN',
+  },
+  openingHours: 'Mo-Su 08:00-22:00',
+}
+
 export default function App() {
   return (
-    <Routes>
+    <>
+      <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
+      <Routes>
       <Route element={<UserLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/categories" element={<Categories />} />
@@ -46,6 +68,8 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/account" element={<Account />} />
         <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
       </Route>
 
       <Route path="/admin/login" element={<AdminLogin />} />
@@ -65,5 +89,7 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    
+    </>
   )
 }

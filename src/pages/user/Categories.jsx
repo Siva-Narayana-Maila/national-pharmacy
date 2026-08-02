@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabaseClient'
 import { getCategoryIcon } from '../../lib/categoryIcons'
+import SEO from '../../components/common/SEO'
 
 export default function Categories() {
   const [categories, setCategories] = useState([])
@@ -23,6 +24,11 @@ export default function Categories() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
+      <SEO
+      title="Medicine Categories"
+      description="Explore medicine categories at National Pharma — Tablets, Syrups, Diabetes care, Heart care, Vitamins, Baby care, and more."
+      path="/categories"
+      />
       <h1 className="text-xl font-semibold text-gray-900">Medicine Categories</h1>
       <p className="text-sm text-gray-500 mt-1">
         {loading ? 'Loading…' : `${categories.length} categories`}

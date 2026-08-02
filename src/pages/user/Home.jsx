@@ -9,6 +9,7 @@ import SearchAutocomplete from '../../components/common/SearchAutocomplete'
 import HeroSlideshow from '../../components/common/HeroSlideshow'
 import heroImage1 from '../../assets/hero/hero-1.jpg'
 import heroImage2 from '../../assets/hero/hero-2.jpg'
+import SEO from '../../components/common/SEO'
 
 const HERO_IMAGES = [heroImage1, heroImage2]
 
@@ -45,6 +46,11 @@ function MedicineCard({ medicine }) {
 
   return (
     <div className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow group">
+      <SEO
+        title="Home"
+        description="National Pharma — your trusted neighbourhood pharmacy in Electronic City, Bangalore. Genuine medicines, home delivery, Cash on Delivery."
+        path="/"
+      />
       <Link to={`/medicines/${medicine.id}`}>
         <div className="aspect-square bg-gray-50 flex items-center justify-center relative">
           {discount && (

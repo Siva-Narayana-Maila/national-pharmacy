@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../context/CartContext'
 import { getCategoryIcon } from '../../lib/categoryIcons'
 import { useWishlist } from '../../context/WishlistContext'
+import SEO from '../../components/common/SEO'
 
 export default function MedicineDetail() {
   const { id } = useParams()
@@ -64,6 +65,12 @@ export default function MedicineDetail() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
+      <SEO
+      title={medicine.name}
+      description={medicine.description?.trim() || `Buy ${medicine.name} online from National Pharma with fast home delivery in Bangalore.`}
+      image={medicine.image_url}
+      path={`/medicines/${medicine.id}`}
+      />
       <nav className="text-sm text-gray-400 mb-6">
         <Link to="/medicines" className="hover:text-gray-600">Medicines</Link>
         {medicine.categories?.name && (
