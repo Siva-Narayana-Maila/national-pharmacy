@@ -31,6 +31,13 @@ import Reports from './pages/admin/Reports'
 import Settings from './pages/admin/Settings'
 import ExportSales from './pages/admin/ExportSales'
 
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'National Pharma',
+  url: 'https://nationalpharma360.com',
+}
+
 const localBusinessSchema = {
   '@context': 'https://schema.org',
   '@type': 'Pharmacy',
@@ -52,6 +59,7 @@ const localBusinessSchema = {
 export default function App() {
   return (
     <>
+      <script type="application/ld+json">{JSON.stringify(websiteSchema)}</script>
       <script type="application/ld+json">{JSON.stringify(localBusinessSchema)}</script>
       <Routes>
       <Route element={<UserLayout />}>
