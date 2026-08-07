@@ -83,14 +83,23 @@ function MedicineCard({ medicine }) {
             <span className="text-xs text-gray-400 line-through">₹{medicine.mrp}</span>
           )}
         </div>
-        <button
-          onClick={handleAddToCart}
-          className={`mt-2 w-full flex items-center justify-center gap-1.5 text-sm font-medium py-2 rounded-lg transition-colors ${
-            added ? 'bg-brand-50 text-brand-700' : 'bg-brand-500 text-white hover:bg-brand-600'
-          }`}
-        >
-          {added ? (<><Check size={16} /> Added</>) : (<><ShoppingCart size={16} /> Add to Cart</>)}
-        </button>
+        {medicine.has_variants ? (
+          <Link
+            to={`/medicines/${medicine.id}`}
+            className="mt-2 w-full flex items-center justify-center gap-1.5 text-sm font-medium py-2 rounded-lg bg-navy-900 text-white hover:bg-navy-800"
+          >
+            View Options
+          </Link>
+        ) : (
+          <button
+            onClick={handleAddToCart}
+            className={`mt-2 w-full flex items-center justify-center gap-1.5 text-sm font-medium py-2 rounded-lg transition-colors ${
+              added ? 'bg-brand-50 text-brand-700' : 'bg-brand-500 text-white hover:bg-brand-600'
+            }`}
+          >
+            {added ? (<><Check size={16} /> Added</>) : (<><ShoppingCart size={16} /> Add to Cart</>)}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -107,7 +116,7 @@ export default function Home() {
         supabase.from('categories').select('id, name').eq('status', 'active').order('name'),
         supabase
           .from('medicines')
-          .select('id, name, brand, image_url, price, mrp, discount_percent, categories(is_medicine)')
+          .select('id, name, brand, image_url, price, mrp, discount_percent, has_variants, categories(is_medicine)')
           .eq('status', 'active')
           .eq('is_featured', true)
           .order('created_at', { ascending: false })

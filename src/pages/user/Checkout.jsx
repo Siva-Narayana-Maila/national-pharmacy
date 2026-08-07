@@ -59,33 +59,45 @@ export default function Checkout() {
 
     setSubmitting(true)
     try {
-      const ids = items.map((i) => i.id)
-      const { data: meds, error: medsError } = await supabase
-        .from('medicines')
-        .select('id, name, price, discount_percent, categories(is_medicine)')
-        .in('id', ids)
+      const medicineIds = [...new Set(items.map((i) => i.medicineId || i.id))]
+      const variantIds = items.filter((i) => i.variantId).map((i) => i.variantId)
+
+      const [{ data: meds, error: medsError }, { data: variantRows }] = await Promise.all([
+        supabase.from('medicines').select('id, name, price, discount_percent, categories(is_medicine)').in('id', medicineIds),
+        variantIds.length
+          ? supabase.from('medicine_variants').select('*').in('id', variantIds)
+          : Promise.resolve({ data: [] }),
+      ])
 
       if (medsError) throw medsError
 
-      const medMap = Object.fromEntries(meds.map((m) => [m.id, m]))
+      const medMap = Object.fromEntries((meds ?? []).map((m) => [m.id, m]))
+      const variantMap = Object.fromEntries((variantRows ?? []).map((v) => [v.id, v]))
+
       const pricedItems = items.map((item) => {
-        const med = medMap[item.id]
+        const med = medMap[item.medicineId || item.id]
+        const variant = item.variantId ? variantMap[item.variantId] : null
         return {
           id: item.id,
           name: item.name,
+          medicineId: item.medicineId || item.id,
+          variantId: item.variantId || null,
+          variantLabel: item.variantLabel || null,
           quantity: item.quantity,
-          price: med?.price ?? 0,
-          discount_percent: med?.discount_percent ?? 0,
+          price: variant ? variant.price : (med?.price ?? 0),
+          discount_percent: variant ? (variant.discount_percent ?? 0) : (med?.discount_percent ?? 0),
           is_medicine: med?.categories?.is_medicine ?? true,
         }
       })
 
       const orderItems = pricedItems.map((item) => ({
-        medicine_id: item.id,
+        medicine_id: item.medicineId,
+        variant_id: item.variantId,
+        variant_label: item.variantLabel,
         medicine_name: item.name,
         quantity: item.quantity,
         price: item.price,
-        subtotal: item.price * item.quantity,
+        subtotal: roundMoney(item.price * item.quantity),
       }))
 
       const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0)

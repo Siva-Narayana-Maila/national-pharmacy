@@ -22,24 +22,32 @@ export function CartProvider({ children }) {
     setToast({ id: Date.now(), message })
     toastTimer.current = setTimeout(() => setToast(null), 1000)
   }
-function addItem(medicine, qty = 1) {
+// variant (optional): { id, label, price, mrp, discount_percent, image_url }
+  // When present, the cart line is keyed by medicine+variant so different sizes of
+  // the same medicine sit as separate lines instead of merging into one.
+  function addItem(medicine, qty = 1, variant = null) {
+    const lineId = variant ? `${medicine.id}:${variant.id}` : medicine.id
+
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === medicine.id)
+      const existing = prev.find((i) => i.id === lineId)
       if (existing) {
-        return prev.map((i) => (i.id === medicine.id ? { ...i, quantity: i.quantity + qty } : i))
+        return prev.map((i) => (i.id === lineId ? { ...i, quantity: i.quantity + qty } : i))
       }
       return [...prev, {
-        id: medicine.id,
-        name: medicine.name,
-        image_url: medicine.image_url,
-        price: medicine.price ?? 0,
-        mrp: medicine.mrp ?? null,
+        id: lineId,
+        medicineId: medicine.id,
+        variantId: variant?.id ?? null,
+        variantLabel: variant?.label ?? null,
+        name: variant ? `${medicine.name} (${variant.label})` : medicine.name,
+        image_url: variant?.image_url || medicine.image_url,
+        price: variant ? variant.price : (medicine.price ?? 0),
+        mrp: variant ? (variant.mrp ?? null) : (medicine.mrp ?? null),
         is_medicine: medicine.is_medicine ?? true,
-        discount_percent: medicine.discount_percent ?? 0,
+        discount_percent: variant ? (variant.discount_percent ?? 0) : (medicine.discount_percent ?? 0),
         quantity: qty,
       }]
     })
-    showToast(`${medicine.name} added to cart`)
+    showToast(`${variant ? `${medicine.name} (${variant.label})` : medicine.name} added to cart`)
   }
 
   function updateQuantity(id, quantity) {

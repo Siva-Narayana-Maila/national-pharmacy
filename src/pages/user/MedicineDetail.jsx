@@ -3,16 +3,17 @@ import { useParams, Link } from 'react-router-dom'
 import { Pill, ShoppingCart, Check, AlertTriangle, Minus, Plus, ShieldCheck, Truck, Heart } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { useCart } from '../../context/CartContext'
-import { getCategoryIcon } from '../../lib/categoryIcons'
 import { useWishlist } from '../../context/WishlistContext'
-import SEO from '../../components/common/SEO'
+import { getCategoryIcon } from '../../lib/categoryIcons'
 
 export default function MedicineDetail() {
   const { id } = useParams()
   const { addItem } = useCart()
-   const { isWishlisted, toggleWishlist } = useWishlist()
+  const { isWishlisted, toggleWishlist } = useWishlist()
 
   const [medicine, setMedicine] = useState(null)
+  const [variants, setVariants] = useState([])
+  const [selectedVariant, setSelectedVariant] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [qty, setQty] = useState(1)
@@ -30,17 +31,34 @@ export default function MedicineDetail() {
 
       if (error || !data) {
         setError('This medicine couldn\u2019t be found.')
-      } else {
-        setMedicine(data)
+        setLoading(false)
+        return
       }
+
+      setMedicine(data)
+
+      if (data.has_variants) {
+        const { data: variantData } = await supabase
+          .from('medicine_variants')
+          .select('*')
+          .eq('medicine_id', id)
+          .order('sort_order')
+        setVariants(variantData ?? [])
+        setSelectedVariant(variantData?.[0] ?? null)
+      } else {
+        setVariants([])
+        setSelectedVariant(null)
+      }
+
       setLoading(false)
     }
     load()
     setQty(1)
+    setAdded(false)
   }, [id])
 
   function handleAddToCart() {
-    addItem({ ...medicine, is_medicine: medicine.categories?.is_medicine ?? true }, qty)
+    addItem({ ...medicine, is_medicine: medicine.categories?.is_medicine ?? true }, qty, selectedVariant)
     setAdded(true)
     setTimeout(() => setAdded(false), 1500)
   }
@@ -58,19 +76,20 @@ export default function MedicineDetail() {
     )
   }
 
-  const discount = medicine.mrp && medicine.mrp > medicine.price
-    ? Math.round(((medicine.mrp - medicine.price) / medicine.mrp) * 100)
+  // Displayed price/mrp/discount/image follow the selected variant when this medicine has options,
+  // otherwise fall back to the medicine's own fields.
+  const displayPrice = selectedVariant ? selectedVariant.price : medicine.price
+  const displayMrp = selectedVariant ? selectedVariant.mrp : medicine.mrp
+  const displayImage = selectedVariant?.image_url || medicine.image_url
+  const discount = displayMrp && displayMrp > displayPrice
+    ? Math.round(((displayMrp - displayPrice) / displayMrp) * 100)
     : null
   const CategoryIcon = getCategoryIcon(medicine.categories?.name)
+  const wishlisted = isWishlisted(medicine.id)
+  const canAddToCart = !medicine.has_variants || !!selectedVariant
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
-      <SEO
-      title={medicine.name}
-      description={medicine.description?.trim() || `Buy ${medicine.name} online from National Pharma with fast home delivery in Bangalore.`}
-      image={medicine.image_url}
-      path={`/medicines/${medicine.id}`}
-      />
       <nav className="text-sm text-gray-400 mb-6">
         <Link to="/medicines" className="hover:text-gray-600">Medicines</Link>
         {medicine.categories?.name && (
@@ -86,7 +105,6 @@ export default function MedicineDetail() {
       </nav>
 
       <div className="grid md:grid-cols-2 gap-10">
-        {/* Image */}
         <div className="aspect-square bg-gray-50 rounded-2xl flex items-center justify-center relative overflow-hidden">
           {discount && (
             <span className="absolute top-3 left-3 bg-brand-500 text-white text-xs font-medium px-2.5 py-1 rounded-full">
@@ -100,21 +118,18 @@ export default function MedicineDetail() {
           )}
           <button
             onClick={() => toggleWishlist(medicine)}
-            className={`absolute bottom-3 right-3 h-10 w-10 rounded-full bg-white shadow flex items-center justify-center ${
-              medicine.rx_required ? 'top-14 bottom-auto' : ''
-            }`}
-            aria-label={isWishlisted(medicine.id) ? 'Remove from wishlist' : 'Add to wishlist'}
+            className={`absolute right-3 h-10 w-10 rounded-full bg-white shadow flex items-center justify-center ${medicine.rx_required ? 'top-14' : 'top-3'}`}
+            aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
-            <Heart size={18} className={isWishlisted(medicine.id) ? 'text-red-500' : 'text-gray-400'} fill={isWishlisted(medicine.id) ? 'currentColor' : 'none'} />
+            <Heart size={18} className={wishlisted ? 'text-red-500' : 'text-gray-400'} fill={wishlisted ? 'currentColor' : 'none'} />
           </button>
-          {medicine.image_url ? (
-            <img src={medicine.image_url} alt={medicine.name} className="w-full h-full object-cover" />
+          {displayImage ? (
+            <img src={displayImage} alt={medicine.name} className="w-full h-full object-cover transition-opacity" />
           ) : (
             <Pill className="text-gray-300" size={80} />
           )}
         </div>
 
-        {/* Details */}
         <div>
           {medicine.categories?.name && (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 bg-brand-50 px-2.5 py-1 rounded-full">
@@ -126,16 +141,37 @@ export default function MedicineDetail() {
           {medicine.brand && <p className="text-sm text-gray-400 mt-1">{medicine.brand}</p>}
 
           <div className="flex items-baseline gap-2 mt-4">
-            <span className="text-2xl font-semibold text-gray-900">₹{medicine.price}</span>
-            {medicine.mrp && medicine.mrp > medicine.price && (
-              <span className="text-sm text-gray-400 line-through">₹{medicine.mrp}</span>
+            <span className="text-2xl font-semibold text-gray-900">₹{displayPrice}</span>
+            {displayMrp && displayMrp > displayPrice && (
+              <span className="text-sm text-gray-400 line-through">₹{displayMrp}</span>
             )}
           </div>
+
+          {medicine.has_variants && (
+            <div className="mt-5">
+              <p className="text-sm font-medium text-gray-700 mb-2">Choose an option</p>
+              <div className="flex flex-wrap gap-2">
+                {variants.map((v) => (
+                  <button
+                    key={v.id}
+                    onClick={() => setSelectedVariant(v)}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
+                      selectedVariant?.id === v.id
+                        ? 'bg-brand-500 text-white border-brand-500'
+                        : 'border-gray-200 text-gray-700 hover:border-brand-300'
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <p className="text-sm text-gray-600 mt-5 leading-relaxed">
             {medicine.description?.trim()
               ? medicine.description
-              : `${medicine.name} is available at National Pharmacy, sourced from licensed manufacturers with full batch traceability. For dosage and usage guidance, please consult your pharmacist or physician.`}
+              : `${medicine.name} is available at National Pharma, sourced from licensed manufacturers with full batch traceability. For dosage and usage guidance, please consult your pharmacist or physician.`}
           </p>
 
           {medicine.rx_required && (
@@ -166,7 +202,8 @@ export default function MedicineDetail() {
 
             <button
               onClick={handleAddToCart}
-              className={`flex-1 flex items-center justify-center gap-2 text-sm font-medium py-3 rounded-full transition-colors ${
+              disabled={!canAddToCart}
+              className={`flex-1 flex items-center justify-center gap-2 text-sm font-medium py-3 rounded-full transition-colors disabled:opacity-50 ${
                 added ? 'bg-brand-50 text-brand-700' : 'bg-brand-500 text-white hover:bg-brand-600'
               }`}
             >
