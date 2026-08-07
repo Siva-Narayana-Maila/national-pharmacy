@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, Trash2, Pill, ShoppingBag, BadgePercent } from 'lucide-react'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
-import { calculateOrderDiscount } from '../../lib/pricing'
+import { calculateOrderDiscount, roundMoney } from '../../lib/pricing'
 
 const DELIVERY_FEE = 0
 const FREE_DELIVERY_THRESHOLD = 499
@@ -39,9 +39,11 @@ export default function Cart() {
   }
 
   const { orderRate, totalDiscount, perItem } = calculateOrderDiscount(items)
-  const discountedSubtotal = subtotal - totalDiscount
-  const deliveryFee =  DELIVERY_FEE
-  const total = discountedSubtotal + deliveryFee
+  const roundedSubtotal = roundMoney(subtotal)
+  const discountedSubtotal = roundMoney(roundedSubtotal - totalDiscount)
+  const deliveryFee = discountedSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE
+  const total = roundMoney(discountedSubtotal + deliveryFee)
+  const remainingForFree = roundMoney(FREE_DELIVERY_THRESHOLD - discountedSubtotal)
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
@@ -127,7 +129,7 @@ export default function Cart() {
           <div className="space-y-2 text-sm">
             <div className="flex justify-between text-gray-600">
               <span>Subtotal</span>
-              <span>₹{subtotal}</span>
+              <span>₹{roundedSubtotal.toFixed(2)}</span>
             </div>
             {totalDiscount > 0 && (
               <div className="flex justify-between text-brand-600">

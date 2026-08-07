@@ -10,19 +10,19 @@ export function getOrderDiscountRate(eligibleSubtotal) {
 }
 
 export function calculateOrderDiscount(items) {
-  const eligibleSubtotal = items
-    .filter((i) => i.is_medicine)
-    .reduce((sum, i) => sum + i.price * i.quantity, 0)
+  const eligibleSubtotal = roundMoney(
+    items.filter((i) => i.is_medicine).reduce((sum, i) => sum + i.price * i.quantity, 0)
+  )
 
   const orderRate = getOrderDiscountRate(eligibleSubtotal)
 
   let totalDiscount = 0
   const perItem = items.map((i) => {
-    const lineTotal = i.price * i.quantity
+    const lineTotal = roundMoney(i.price * i.quantity)
     const productRate = (i.discount_percent || 0) / 100
     const effectiveRate = i.is_medicine ? Math.max(productRate, orderRate) : productRate
-    const discountAmount = Math.round(lineTotal * effectiveRate)
-    totalDiscount += discountAmount
+    const discountAmount = roundMoney(lineTotal * effectiveRate)
+    totalDiscount = roundMoney(totalDiscount + discountAmount)
     return { ...i, effectiveRate, discountAmount }
   })
 
