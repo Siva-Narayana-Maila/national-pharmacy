@@ -1,16 +1,14 @@
+
+export function roundMoney(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100
+}
+
 // Order-level discount rate, based only on the subtotal of medicine-eligible items.
 export function getOrderDiscountRate(eligibleSubtotal) {
   if (eligibleSubtotal <= 0) return 0
   return eligibleSubtotal > 1000 ? 0.15 : 0.10
 }
 
-/**
- * items: [{ id, price, quantity, is_medicine, discount_percent }]
- *
- * For medicine-eligible items: the item's own product discount is "topped up" to
- * reach the order-level rate (never stacked, never reduced below its own rate if
- * that's already higher). Non-eligible items only ever get their own product discount.
- */
 export function calculateOrderDiscount(items) {
   const eligibleSubtotal = items
     .filter((i) => i.is_medicine)

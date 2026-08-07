@@ -59,8 +59,6 @@ export default function Checkout() {
 
     setSubmitting(true)
     try {
-      // Look up current prices, category eligibility, and product discounts server-side —
-      // never trusted from the client cart — to build an accurate, tamper-proof order record.
       const ids = items.map((i) => i.id)
       const { data: meds, error: medsError } = await supabase
         .from('medicines')
