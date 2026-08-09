@@ -51,7 +51,7 @@ export default function ForgotPassword() {
             <Mail size={16} className="text-gray-400" />
             <input
               type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
-              placeholder="you@example.com"
+              placeholder="Enter your email"
               className="flex-1 text-sm outline-none"
             />
           </div>

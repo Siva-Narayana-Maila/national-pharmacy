@@ -102,7 +102,7 @@ export default function AdminLogin() {
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
               inputMode="numeric"
-              placeholder="......"
+              placeholder="Enter your code"
               className="w-full text-center text-2xl tracking-[0.5em] border border-gray-200 rounded-lg py-3 outline-none focus:border-brand-400"
             />
 
@@ -159,7 +159,7 @@ export default function AdminLogin() {
               <Lock size={16} className="text-gray-400" />
               <input
                 type="password" value={password} onChange={(e) => setPassword(e.target.value)} required
-                placeholder="••••••••"
+                placeholder="Enter your password"
                 className="flex-1 text-sm outline-none"
               />
             </div>

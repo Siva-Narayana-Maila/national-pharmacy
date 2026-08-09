@@ -1,11 +1,12 @@
 import {
   Pill, PillBottle, Droplet, Cross, Thermometer, Activity, Heart, HeartPulse,
-  Sparkles, Sparkle, Baby, ShieldCheck, Stethoscope,
+  Sparkles, Sparkle, Baby, ShieldCheck, Stethoscope, Syringe, Bandage
 } from 'lucide-react'
 
 const ICON_MAP = {
   'tablets': Pill,
   'capsules': PillBottle,
+  'drops': Droplet,
   'syrups': Droplet,
   'pain relief': Cross,
   'fever': Thermometer,
@@ -18,6 +19,7 @@ const ICON_MAP = {
   'skin care': Sparkle,
   'first aid': Cross,
   'medical devices': Stethoscope,
+  'injections': Syringe,
 }
 
 export function getCategoryIcon(name) {

@@ -22,9 +22,7 @@ export function CartProvider({ children }) {
     setToast({ id: Date.now(), message })
     toastTimer.current = setTimeout(() => setToast(null), 1000)
   }
-// variant (optional): { id, label, price, mrp, discount_percent, image_url }
-  // When present, the cart line is keyed by medicine+variant so different sizes of
-  // the same medicine sit as separate lines instead of merging into one.
+
   function addItem(medicine, qty = 1, variant = null) {
     const lineId = variant ? `${medicine.id}:${variant.id}` : medicine.id
 

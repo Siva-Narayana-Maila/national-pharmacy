@@ -97,7 +97,7 @@ export default function Signup() {
             value={otp}
             onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
             inputMode="numeric"
-            placeholder="......"
+            placeholder="Enter OTP code"
             className="w-full text-center text-2xl tracking-[0.5em] border border-gray-200 rounded-lg py-3 outline-none focus:border-brand-400"
           />
 
