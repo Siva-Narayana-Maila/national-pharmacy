@@ -172,7 +172,7 @@ export default function AdminLogin() {
             disabled={submitting}
             className="w-full bg-brand-500 text-white text-sm font-medium py-3 rounded-full hover:bg-brand-600 disabled:opacity-60"
           >
-            {submitting ? 'Checking…' : 'Continue'}
+            {submitting ? 'Authenticating…' : 'Login'}
           </button>
         </form>
       </div>
