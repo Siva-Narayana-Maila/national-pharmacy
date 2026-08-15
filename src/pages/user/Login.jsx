@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Pill, User, Lock } from 'lucide-react'
+import { Pill, User, Lock, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useStoreSettings } from '../../hooks/useStoreSettings'
 
@@ -13,6 +13,7 @@ export default function Login() {
 
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -71,20 +72,25 @@ export default function Login() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
-            <label className="text-sm text-gray-700 font-medium">Password</label>
-            <Link to="/forgot-password" className="text-xs text-brand-600 font-medium">Forgot password?</Link>
-          </div>
+          <label className="text-sm text-gray-700 font-medium">Password</label>
           <div className="mt-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2.5">
             <Lock size={16} className="text-gray-400" />
             <input
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              placeholder="Enter password"
+              placeholder="Enter your password"
               className="flex-1 text-sm outline-none"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
         </div>
 

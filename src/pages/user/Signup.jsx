@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Pill, Mail, Lock, User, Phone, ShieldCheck } from 'lucide-react'
+import { Pill, Mail, Lock, User, Phone, ShieldCheck, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useStoreSettings } from '../../hooks/useStoreSettings'
 
@@ -12,6 +12,8 @@ export default function Signup() {
   const pharmacyName = settings?.pharmacy_name || 'NATIONAL PHARMA'
   const [step, setStep] = useState('details') // 'details' | 'otp'
   const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', confirmPassword: '' })
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [otp, setOtp] = useState('')
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
@@ -167,8 +169,15 @@ export default function Signup() {
           <label className="text-sm text-gray-700 font-medium">Password</label>
           <div className="mt-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2.5">
             <Lock size={16} className="text-gray-400" />
-            <input name="password" type="password" value={form.password} onChange={handleChange} required
+            <input name="password" type={showPassword ? 'text' : 'password'} value={form.password} onChange={handleChange} required
               placeholder="At least 6 characters" className="flex-1 text-sm outline-none" />
+            <button
+              type="button" onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
         </div>
 
@@ -179,8 +188,15 @@ export default function Signup() {
               ? 'border-red-300' : 'border-gray-200'
           }`}>
             <Lock size={16} className="text-gray-400" />
-            <input name="confirmPassword" type="password" value={form.confirmPassword} onChange={handleChange} required
+            <input name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} value={form.confirmPassword} onChange={handleChange} required
               placeholder="Re-enter your password" className="flex-1 text-sm outline-none" />
+            <button
+              type="button" onClick={() => setShowConfirmPassword((s) => !s)}
+              aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+              className="text-gray-400 hover:text-gray-600"
+            >
+              {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
           </div>
           {form.confirmPassword && form.confirmPassword !== form.password && (
             <p className="text-xs text-red-500 mt-1">Passwords do not match.</p>
