@@ -214,7 +214,7 @@ export default function Home() {
           <p className="text-center text-gray-400 py-10">Loading medicines…</p>
         ) : medicines.length === 0 ? (
           <p className="text-center text-gray-400 py-10">
-            No medicines yet — add some from the admin panel and they'll show up here.
+            Pharmacy is still stocking up — check back soon for featured medicines!
           </p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

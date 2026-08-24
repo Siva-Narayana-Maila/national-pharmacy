@@ -13,7 +13,7 @@ export default function WhatsAppButton() {
       aria-label="Contact us on WhatsApp"
       className="fixed bottom-5 right-5 z-40 flex items-center gap-2 bg-[#25D366] text-white pl-3 pr-4 py-3 rounded-full shadow-lg hover:brightness-95 transition"
     >
-      <FaWhatsapp size={26} />
+      <FaWhatsapp size={28} />
       { <span className="text-sm font-medium hidden sm:inline">Chat with us</span> }
     </a>
   )
